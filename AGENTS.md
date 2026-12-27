@@ -22,4 +22,8 @@
 
 ## 本專案特有需求
 
-由接手 AI 依需求填入。
+- **地區與分類**：**(A) 類硬法規地區限定 App**，ISO 3166-1 alpha-2 `data-region="NO"`（Norway）。
+- **語系政策**：`v001 · Beta` 期介面提供 `[nb, en]` 雙語（不支援之首選語系回退 `en`），`#language` 依 R127 收進「？」頂端。摘 `Beta` 轉正前須補齊全 18 語系 UI 與 5 角色假人驗貨（`PERSONA-QA`）。
+- **法規與精算底線**：`calc.js` 導出標準 `LAW_META`（`region: 'NO'`、`taxYear: '2025-2026'`、`reviewDue: '2027-01-01'`）與 `Date.UTC()` 過期檢查（過期顯示黃條但開放試算）；全額採整數 NOK 運算確保零尾差。
+- **導流與分享**：`#moreApps` 只放「？」底部（R110）；`#share` 依 R053 放主頁結果比較區（附 `#s=` 隱私 hash 狀態）。
+- **GH 單線解耦**：新 App 首發不於本機執行 `gh repo create` 或 `git push`，本機 commit 後統一交由常駐「GH 發布員」建倉推送與投遞目錄。

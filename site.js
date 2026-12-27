@@ -2,7 +2,11 @@
 
 // Adapt this guard when replacing the counter. Preserve any work in progress.
 function canApplyUpdate() {
-  return count === 0;
+  if (typeof count === 'number') return count === 0;
+  if (typeof state === 'object' && typeof DEFAULT_CONFIG === 'object') {
+    return state.price === DEFAULT_CONFIG.price && state.equity === DEFAULT_CONFIG.equity && state.income === DEFAULT_CONFIG.income;
+  }
+  return true;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||

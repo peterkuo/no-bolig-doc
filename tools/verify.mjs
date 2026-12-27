@@ -9,7 +9,94 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
+
+test('(A)-class NO-only nb + en languages, complete labels and primary language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'nb']);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' ' + field);
+  }
+  assert.equal(detectLanguage(['nb-NO', 'en-US']), 'nb');
+  assert.equal(detectLanguage(['nn-NO', 'en']), 'nb');
+  assert.equal(detectLanguage(['no', 'en']), 'nb');
+  assert.equal(detectLanguage(['en-GB', 'nb']), 'en');
+  assert.equal(detectLanguage(['pl-PL', 'nb']), 'en');
+  assert.equal(detectLanguage(['zh-TW', 'nb']), 'en');
+  assert.equal(detectLanguage(['sv-SE', 'nb']), 'en');
+  assert.equal(detectLanguage([], 'nb-NO'), 'nb');
+});
+
+test('Norway LAW_META, Date.UTC reviewDue, Dokumentavgift 2.5% vs Borettslag 0% & Utlånsforskriften 10%/5x', () => {
+  assert.equal(calc.LAW_META.region, 'NO');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.ok(calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue && calc.LAW_META.authority);
+  assert.match(calc.LAW_META.officialUrl, /^https:\/\//);
+
+  // Date.UTC boundary test for reviewDue (2027-01-01)
+  assert.equal(calc.isLawReviewDue(new Date('2026-12-27T23:59:59Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-01T23:59:59Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-02T00:00:00Z')), true);
+
+  // Standard scenario: 4.5M price, 750k equity, 850k income, 350k existing debt, 500k fellesgjeld
+  const res = calc.evaluateCalculation({
+    ownership: 'selveier',
+    price: 4_500_000,
+    equity: 750_000,
+    income: 850_000,
+    existingDebt: 350_000,
+    fellesgjeld: 500_000,
+    isNewBuild: false,
+    includeTinglysing: true,
+    interestRate: 5.25,
+    termYears: 25
+  });
+
+  // Selveier: 2.5% of 4.5M = 112,500 + 1,090 tinglysing = 113,590
+  assert.equal(res.selveier.dokumentavgift, 112_500);
+  assert.equal(res.selveier.tinglysing, 1_090);
+  assert.equal(res.selveier.omkostninger, 113_590);
+  // Zero-drift integer balance identity: bankLoan + equity === price + omkostninger
+  assert.equal(res.selveier.bankLoanNeeded + 750_000, 4_500_000 + 113_590);
+  assert.equal(res.selveier.minCashRequired, 450_000 + 113_590);
+  assert.equal(res.selveier.passesEquity, true);
+  assert.equal(res.selveier.totalDebtAfter, 3_863_590 + 350_000);
+  assert.equal(res.selveier.passesDti, true); // 4,213,590 <= 4,250,000 (5 * 850k)
+
+  // Borettslag: 0 kr dokumentavgift, 1,090 kr tinglysing, fellesgjeld counts in 10% equity & 5x DTI
+  assert.equal(res.borettslag.dokumentavgift, 0);
+  assert.equal(res.borettslag.omkostninger, 1_090);
+  assert.equal(res.stampDutySaved, 112_500);
+  assert.equal(res.borettslag.totalPropertyValue, 5_000_000);
+  assert.equal(res.borettslag.minCashRequired, 500_000 + 1_090);
+  assert.equal(res.borettslag.bankLoanNeeded + 750_000, 4_500_000 + 1_090);
+  assert.equal(res.borettslag.totalDebtAfter, res.borettslag.bankLoanNeeded + 500_000 + 350_000);
+  assert.equal(res.borettslag.passesDti, false); // 4,601,090 > 4,250,000
+
+  // Exact 90.0% LTV identity when equity === minCashRequired
+  const minSel = calc.evaluateCalculation({ price: 4_000_000, equity: 400_000 + 101_090, income: 1_000_000, existingDebt: 0 });
+  assert.equal(minSel.selveier.bankLoanNeeded, 3_600_000);
+  assert.equal(minSel.selveier.ltvPct, 90);
+  assert.equal(minSel.selveier.passesEquity, true);
+
+  // Nybygg exception: 2.5% only on landValue
+  const nybygg = calc.evaluateCalculation({ price: 6_000_000, isNewBuild: true, landValue: 1_200_000, includeTinglysing: false });
+  assert.equal(nybygg.selveier.dokumentavgift, 30_000);
+
+  // Stress test floor: min 7.0%, otherwise +3.0%
+  const lowRate = calc.evaluateCalculation({ interestRate: 3.5 });
+  assert.equal(lowRate.selveier.stressRatePct, 7);
+  const highRate = calc.evaluateCalculation({ interestRate: 5.25 });
+  assert.equal(highRate.selveier.stressRatePct, 8.25);
+
+  // Region & R127 DOM guards
+  const html = read('index.html');
+  assert.match(html, /data-region="NO"/);
+  assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)?.[0] || '', /id="language"/);
+  assert.match(html, /<dialog[\s\S]*?id="language"[\s\S]*?<\/dialog>/);
+});
 
 test('manual update instructions require a visible update control', () => {
   const page = read('index.html');
@@ -17,19 +104,6 @@ test('manual update instructions require a visible update control', () => {
   assert.match(read('style.css'), /#update\[hidden\]\s*\{\s*display:\s*none/);
   assert.match(page, /id="offline"[\s\S]*?<\/a>\s*<p data-text="downloadHelp"/);
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
-});
-
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
-  for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
-  }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +181,7 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,12 +272,8 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
   validateDirectoryNames(names);
 });
 

@@ -1,6 +1,6 @@
-# no-bolig-doc
+# NO Dokumentavgift & 5x DTI (`no-bolig-doc`)
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+Offline-first Norway home-buying calculator for iPhone, iPad, Android, and desktop browsers. Compare **Selveier** (2.5% *dokumentavgift* + Kartverket registration) against **Borettslag** (0% stamp duty + *fellesgjeld*) alongside 2025–2026 **Utlånsforskriften** checks: 10% equity (90% max LTV), 5× gross annual income debt cap, and +3 percentage point (min 7.0%) interest stress test. All calculations run 100% locally in your browser.
 
 ## Page views
 
@@ -16,7 +16,7 @@ With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open
 
 For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
+Norwegian Bokmål (`nb`) and English (`en`) are supported in the UI (`? → Language`), with unsupported primary browser languages falling back to English. All 18 directory display names are provided in `tools/directory-names.json`. Only your language preference and calculator inputs are saved locally in `localStorage`.
 
 ## Version history
 

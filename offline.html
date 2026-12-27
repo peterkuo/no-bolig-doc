@@ -1,115 +1,1163 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="NO">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="no-bolig-doc — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Norway home buying calculator: Selveier 2.5% Dokumentavgift vs Borettslag (0% stamp duty + fellesgjeld), Utlånsforskriften 10% equity (2025 rule) and 5x income debt cap.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="no-bolig-doc">
-  <meta property="og:description" content="no-bolig-doc — a simple offline counter for phones, tablets and desktops.">
-  <title>no-bolig-doc</title>
+  <meta property="og:title" content="NO Dokumentavgift &amp; 5x DTI">
+  <meta property="og:description" content="Compare Selveier 2.5% Dokumentavgift vs Borettslag 0% + fellesgjeld, 10% equity, 5x DTI cap, and 7% stress test offline.">
+  <title>NO Dokumentavgift &amp; 5x DTI</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #edeae0;
+  --ink: #202b25;
+  --muted: #536058;
+  --accent: #234b42;
+  --accent-soft: #e4eeea;
+  --ok: #234b42;
+  --ok-bg: #e4eeea;
+  --warn: #8c5210;
+  --warn-bg: #fbf1de;
+  --danger: #962c27;
+  --danger-bg: #fae9e8;
+  --line: #dcd9ce;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 12px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(8px, 1.4svh, 14px); }
 }
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 10px; }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 10px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 1.04rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  white-space: nowrap;
+}
+
+.region-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .title-row strong {
+    font-size: 0.85rem;
+  }
+  .region-badge {
+    font-size: 0.64rem;
+    padding: 1px 5px;
+  }
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.byline { opacity: 0.85; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.year-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid #e6cf9f;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.inline-ico {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  background: var(--surface-alt);
+  border-radius: 12px;
+}
+
+.tabs button {
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9px;
+  padding: 8px 10px;
+  color: var(--muted);
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel {
+  display: none;
+  min-width: 0;
+}
+
+.panel.is-active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+@media (min-width: 960px) {
+  .tabs { display: none; }
+  .mobile-verdict-strip { display: none !important; }
+  main { gap: 8px; }
+  .workspace {
+    grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    align-content: start;
+  }
+  #panelCompare {
+    position: sticky;
+    top: 10px;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
+  .card {
+    padding: 10px 14px;
+    gap: 7px;
+  }
+  .hero-card { gap: 6px; }
+  .hero-value { font-size: clamp(1.65rem, 3vw, 2rem); }
+  .gauge-item { padding: 7px 10px; gap: 4px; }
+  .cmp-table th, .cmp-table td {
+    padding: 3.5px 6px;
+  }
+}
+
+.mobile-verdict-strip {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.mv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mv-link-btn {
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  min-height: 44px;
+}
+
+.mv-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.mv-metrics div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.mv-metrics span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.mv-metrics strong {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  align-items: start;
+}
+
+@media (min-width: 520px) {
+  .field-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.field label, .field-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mini-chip {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+}
+
+.seg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 3px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+}
+
+.seg-btn {
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 8px;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px #00000014;
+}
+
+.input-box {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding-inline-end: 10px;
+}
+
+.input-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #234b4222;
+}
+
+.input-box input {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  outline: none;
+}
+
+.unit-tag {
+  flex-shrink: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border-radius: 999px;
+}
+
+.chip.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.exceptions-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: var(--bg);
+}
+
+.exceptions-box summary {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.exceptions-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0 4px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.utility-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero-card { gap: 10px; }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-badge.is-ok { background: var(--ok-bg); color: var(--ok); }
+.status-badge.is-warn { background: var(--warn-bg); color: var(--warn); }
+.status-badge.is-fail { background: var(--danger-bg); color: var(--danger); }
+
+.hero-value {
+  display: block;
+  font-size: clamp(1.85rem, 4.2vw, 2.45rem);
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.hero-sub {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.gauges {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 4px;
+}
+
+@media (min-width: 600px) {
+  .gauges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gauge-item {
+    grid-template-rows: 1fr auto auto;
+  }
+}
+
+.gauge-item {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.gauge-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.gauge-top span { color: var(--muted); font-weight: 600; }
+.gauge-top strong { white-space: nowrap; flex-shrink: 0; }
+
+.bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.bar-fill.is-warn { background: var(--warn); }
+.bar-fill.is-fail { background: var(--danger); }
+
+.gauge-note {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-subtitle {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.saved-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.cmp-table th, .cmp-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cmp-table th.num, .cmp-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .cmp-table {
+    font-size: 0.76rem;
+    table-layout: fixed;
+  }
+  .cmp-table th, .cmp-table td {
+    padding: 6px 3px;
+    overflow-wrap: anywhere;
+  }
+  .cmp-table th:first-child, .cmp-table td:first-child {
+    width: 40%;
+  }
+  .cmp-table th.num, .cmp-table td.num {
+    width: 30%;
+    white-space: normal;
+  }
+}
+
+.cmp-table th {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.cmp-table th.is-focus {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cmp-table tr.row-highlight {
+  background: #f2efe5;
+  font-weight: 600;
+}
+
+.tabular, .num { font-variant-numeric: tabular-nums; }
+.accent-text { color: var(--accent); font-weight: 700; }
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 440px) {
+  .action-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .action-row #printBtn {
+    grid-column: span 2;
+  }
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+  padding: 2px 4px;
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 18px 20px;
+}
+
+dialog::backdrop { background: #202b254d; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+  padding-block: 4px;
+  margin-top: -4px;
+}
+dialog h2 { margin: 0; font-size: 1.12rem; }
+dialog h3 { margin: 14px 0 4px; font-size: 0.94rem; }
+dialog p { margin: 4px 0; font-size: 0.88rem; line-height: 1.5; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lang-row label { font-weight: 600; flex: 0 0 auto; font-size: 0.9rem; }
+.lang-row #language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 100%; }
+
+.help-section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
 
 #update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+#update { display: block; width: 100%; margin-top: 12px; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+#offline { display: block; margin-top: 12px; text-align: center; text-decoration: none; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+footer { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 0.9rem; font-size: 0.88rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#versions { margin-block: 0.9rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.88rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { display: inline-flex; align-items: center; gap: 10px; opacity: 1; }
+#undoBtn {
+  min-height: 36px;
+  min-width: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff26;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; padding: 0; }
+  main { width: 100%; max-width: none; }
+  .tabs, #help, .mobile-verdict-strip, .chip-row, .mini-chip, .utility-row, .action-row, #exceptionsDetails, #toast, dialog {
+    display: none !important;
+  }
+  .workspace { display: block; }
+  #panelCalc, #panelCompare {
+    display: block !important;
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin-bottom: 12px;
+  }
+  .card { border: 1px solid #bbb; box-shadow: none; break-inside: avoid; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">no-bolig-doc</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">NO Dokumentavgift &amp; 5x DTI</strong>
+          <span class="region-badge" data-text="regionBadge">NO · 2025–2026</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version">v001</small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="year-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.8"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Calculator</button>
+      <button id="tabCompare" type="button" role="tab" aria-selected="false" aria-controls="panelCompare" data-text="tabCompare">Compare &amp; Stress Test</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" role="tabpanel" aria-labelledby="tabCalc">
+        <div class="mobile-verdict-strip" aria-live="polite">
+          <div class="mv-top">
+            <span id="mvStatusBadge" class="status-badge is-ok">Qualified</span>
+            <button id="mvCompareBtn" type="button" class="mv-link-btn" data-text="viewCompareBtn">Full comparison →</button>
+          </div>
+          <div class="mv-metrics tabular">
+            <div><span data-text="mobileDocLabel">Stamp duty</span><strong id="mvDocVal" dir="ltr">112 500 kr</strong></div>
+            <div><span data-text="mobileDtiLabel">5x DTI</span><strong id="mvDtiVal" dir="ltr">4.96x</strong></div>
+            <div><span data-text="mobileMaxLabel">Max budget</span><strong id="mvMaxVal" dir="ltr">4 535 521 kr</strong></div>
+          </div>
+        </div>
+
+        <div class="card controls-card">
+          <div class="field">
+            <span class="field-label" data-text="ownershipLabel">Property type (focus)</span>
+            <div class="seg-row" role="group">
+              <button id="ownSelveier" type="button" class="seg-btn" data-own="selveier" aria-pressed="true" data-text="ownSelveier">Selveier (2.5% duty)</button>
+              <button id="ownBorettslag" type="button" class="seg-btn" data-own="borettslag" aria-pressed="false" data-text="ownBorettslag">Borettslag (0% duty)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="priceInput" data-text="priceLabel">Purchase price (Prisantydning, NOK)</label>
+            <div class="input-box">
+              <input id="priceInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="50000" value="4500000" dir="ltr">
+              <span class="unit-tag" dir="ltr">kr</span>
+            </div>
+            <div class="chip-row" role="group" aria-label="Price presets">
+              <button type="button" class="chip price-chip" data-price="3000000" dir="ltr">3M</button>
+              <button type="button" class="chip price-chip" data-price="4500000" dir="ltr">4.5M</button>
+              <button type="button" class="chip price-chip" data-price="6000000" dir="ltr">6M</button>
+              <button type="button" class="chip price-chip" data-price="8000000" dir="ltr">8M</button>
+            </div>
+          </div>
+
+          <div class="field-pair">
+            <div class="field">
+              <label for="equityInput" data-text="equityLabel">Equity / cash savings (Egenkapital, NOK)</label>
+              <div class="input-box">
+                <input id="equityInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="25000" value="750000" dir="ltr">
+                <span class="unit-tag" dir="ltr">kr</span>
+              </div>
+              <div class="chip-row">
+                <button id="minEquityBtn" type="button" class="mini-chip" data-text="min10Chip">Set 10% + costs</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="incomeInput" data-text="incomeLabel">Gross annual income (Bruttoinntekt, NOK)</label>
+              <div class="input-box">
+                <input id="incomeInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="25000" value="850000" dir="ltr">
+                <span class="unit-tag" dir="ltr">kr</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-pair">
+            <div class="field">
+              <label for="existingDebtInput" data-text="existingDebtLabel">Existing debt &amp; credit limits (NOK)</label>
+              <div class="input-box">
+                <input id="existingDebtInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="25000" value="350000" dir="ltr">
+                <span class="unit-tag" dir="ltr">kr</span>
+              </div>
+              <small class="field-hint" data-text="existingDebtHint">Student loan (Lånekassen), car loan &amp; total credit card limits.</small>
+            </div>
+
+            <div class="field">
+              <label for="fellesInput" data-text="fellesgjeldLabel">Co-op shared debt (Fellesgjeld, NOK)</label>
+              <div class="input-box">
+                <input id="fellesInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="25000" value="500000" dir="ltr">
+                <span class="unit-tag" dir="ltr">kr</span>
+              </div>
+            </div>
+          </div>
+
+          <details id="exceptionsDetails" class="exceptions-box">
+            <summary data-text="exceptionsSummary">Exceptions &amp; stress test options</summary>
+            <div class="exceptions-body">
+              <label class="check-row" for="newBuildCheck">
+                <input id="newBuildCheck" type="checkbox">
+                <span data-text="newBuildLabel">New build (Nybygg — 2.5% duty on land share only)</span>
+              </label>
+              <div id="landValueRow" class="field" hidden>
+                <label for="landValueInput" data-text="landValueLabel">Land plot share (Tomteverdi, NOK)</label>
+                <div class="input-box">
+                  <input id="landValueInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="50000" value="1200000" dir="ltr">
+                  <span class="unit-tag" dir="ltr">kr</span>
+                </div>
+              </div>
+              <label class="check-row" for="tinglysingCheck">
+                <input id="tinglysingCheck" type="checkbox" checked>
+                <span data-text="tinglysingLabel">Include Kartverket registration (2 × 545 kr = 1 090 kr)</span>
+              </label>
+              <div class="field-pair">
+                <div class="field">
+                  <label for="rateInput" data-text="interestLabel">Mortgage rate (%)</label>
+                  <div class="input-box">
+                    <input id="rateInput" type="number" inputmode="decimal" size="1" min="0" max="20" step="0.05" value="5.25" dir="ltr">
+                    <span class="unit-tag" dir="ltr">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="termInput" data-text="termLabel">Term (years)</label>
+                  <div class="input-box">
+                    <input id="termInput" type="number" inputmode="numeric" size="1" min="5" max="40" step="1" value="25" dir="ltr">
+                    <span class="unit-tag" dir="ltr">yr</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="utility-row">
+            <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Load sample</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelCompare" class="panel" role="tabpanel" aria-labelledby="tabCompare">
+        <div class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span id="heroLabel" class="field-label">Max affordable price (Selveier)</span>
+            <span id="heroStatusBadge" class="status-badge is-ok">Qualified</span>
+          </div>
+          <output id="heroMaxOutput" class="hero-value tabular" dir="ltr">4 535 521 kr</output>
+          <p id="heroSub" class="hero-sub tabular" dir="ltr"></p>
+
+          <div class="gauges">
+            <div class="gauge-item">
+              <div class="gauge-top">
+                <span data-text="gaugeDtiTitle">5x Income Debt Cap (Utlånsforskriften)</span>
+                <strong id="dtiRatioVal" class="tabular" dir="ltr">4.96x / 5.00x</strong>
+              </div>
+              <div class="bar-track" aria-hidden="true"><div id="dtiBarFill" class="bar-fill"></div></div>
+              <small id="dtiNote" class="gauge-note tabular"></small>
+            </div>
+
+            <div class="gauge-item">
+              <div class="gauge-top">
+                <span data-text="gaugeLtvTitle">10% Equity / 90% LTV Rule (2025)</span>
+                <strong id="ltvPctVal" class="tabular" dir="ltr">85.9% / 90.0%</strong>
+              </div>
+              <div class="bar-track" aria-hidden="true"><div id="ltvBarFill" class="bar-fill"></div></div>
+              <small id="ltvNote" class="gauge-note tabular"></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compare-card">
+          <div class="compare-head">
+            <h2 class="card-subtitle" data-text="compareTitle">Selveier vs Borettslag Comparison</h2>
+            <span id="savedPill" class="saved-pill tabular" dir="ltr"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-text="colItem">Item</th>
+                  <th scope="col" class="num" id="thSelveier" data-text="colSelveier">Selveier</th>
+                  <th scope="col" class="num" id="thBorettslag" data-text="colBorettslag">Borettslag</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-text="rowPrice">Purchase price</td>
+                  <td id="cmpSelPrice" class="num" dir="ltr"></td>
+                  <td id="cmpBorPrice" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowFelles">Shared debt (Fellesgjeld)</td>
+                  <td id="cmpSelFelles" class="num" dir="ltr"></td>
+                  <td id="cmpBorFelles" class="num" dir="ltr"></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td data-text="rowDocDuty">Dokumentavgift (2.5% vs 0%)</td>
+                  <td id="cmpSelDoc" class="num" dir="ltr"></td>
+                  <td id="cmpBorDoc" class="num accent-text" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowTinglysing">Kartverket registration</td>
+                  <td id="cmpSelTing" class="num" dir="ltr"></td>
+                  <td id="cmpBorTing" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowMinCash">Min cash (10% + costs)</td>
+                  <td id="cmpSelCash" class="num" dir="ltr"></td>
+                  <td id="cmpBorCash" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowBankLoan">Bank mortgage needed</td>
+                  <td id="cmpSelLoan" class="num" dir="ltr"></td>
+                  <td id="cmpBorLoan" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowTotalDebt">Total debt (incl. existing)</td>
+                  <td id="cmpSelDebt" class="num" dir="ltr"></td>
+                  <td id="cmpBorDebt" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowDti">Debt-to-income (max 5.0x)</td>
+                  <td id="cmpSelDti" class="num" dir="ltr"></td>
+                  <td id="cmpBorDti" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td id="rowMonthlyLabel">Monthly (5.25% → 8.25% stress)</td>
+                  <td id="cmpSelMonthly" class="num" dir="ltr"></td>
+                  <td id="cmpBorMonthly" class="num" dir="ltr"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="action-row">
+            <button id="share" type="button" class="btn-primary" data-role="share">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4"/><path d="M8.6 13.3l6.8 4"/></svg>
+              <span data-text="share">Share</span>
+            </button>
+            <button id="copySummary" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Copy summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-text="printBtn">Print / A4 PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Norwegian Home Buying Rules (2025–2026)</h3>
+      <p data-text="rulesDocNote"></p>
+      <p data-text="rulesUtlanNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -139,16 +1187,97 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A)-class Norway-specific app: UI supports Norwegian Bokmål (nb) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
 const messages = {
   "en": {
     "name": "English",
+    "appTitle": "NO Dokumentavgift & 5x DTI",
+    "regionBadge": "NO · 2025–2026",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "yearWarning": "Tax year 2025–2026 review due ({due}). Verify latest Kartverket fees and Utlånsforskriften rules before signing.",
+    "tabCalc": "Calculator",
+    "tabCompare": "Compare & Stress Test",
+    "ownershipLabel": "Property type (focus)",
+    "ownSelveier": "Selveier (2.5% duty)",
+    "ownBorettslag": "Borettslag (0% duty)",
+    "priceLabel": "Purchase price (Prisantydning, NOK)",
+    "equityLabel": "Equity / cash savings (Egenkapital, NOK)",
+    "incomeLabel": "Gross annual income (Bruttoinntekt, NOK)",
+    "existingDebtLabel": "Existing debt & credit limits (NOK)",
+    "existingDebtHint": "Student loan (Lånekassen), car loan & total credit card limits.",
+    "fellesgjeldLabel": "Co-op shared debt (Fellesgjeld, NOK)",
+    "exceptionsSummary": "Exceptions & stress test options",
+    "newBuildLabel": "New build (Nybygg — 2.5% duty on land share only)",
+    "landValueLabel": "Land plot share (Tomteverdi, NOK)",
+    "tinglysingLabel": "Include Kartverket registration (2 × 545 kr = 1 090 kr)",
+    "interestLabel": "Mortgage rate (%)",
+    "termLabel": "Term (years)",
+    "min10Chip": "Set 10% + costs",
+    "loadSample": "Load sample",
+    "reset": "Reset",
+    "undo": "Undo",
+    "sampleLoaded": "Sample Oslo home scenario loaded.",
+    "resetDone": "Inputs cleared.",
+    "mobileDocLabel": "Stamp duty",
+    "mobileDtiLabel": "5x DTI",
+    "mobileMaxLabel": "Max budget",
+    "viewCompareBtn": "Full comparison →",
+    "statusQualified": "Qualified",
+    "statusDtiOver": "Over 5x DTI cap",
+    "statusEquityShort": "Below 10% equity",
+    "statusBothFail": "Fails 5x DTI & 10% equity",
+    "heroMaxLabel": "Max affordable price ({type})",
+    "heroSub": "Required cash (10% + costs): {cash} · Bank loan: {loan}",
+    "gaugeDtiTitle": "5x Income Debt Cap (Utlånsforskriften)",
+    "gaugeDtiHeadroom": "Remaining borrowing room: {room}",
+    "gaugeDtiShort": "Exceeds 5x cap by {over}",
+    "gaugeLtvTitle": "10% Equity / 90% LTV Rule (2025)",
+    "gaugeLtvOk": "Cash buffer above min: {extra}",
+    "gaugeLtvShort": "Cash shortfall (incl. costs): {short}",
+    "compareTitle": "Selveier vs Borettslag Comparison",
+    "compareSaved": "Borettslag saves {saved} in stamp duty",
+    "colItem": "Item",
+    "colSelveier": "Selveier",
+    "colBorettslag": "Borettslag",
+    "rowPrice": "Purchase price",
+    "rowFelles": "Shared debt (Fellesgjeld)",
+    "rowDocDuty": "Dokumentavgift (2.5% vs 0%)",
+    "rowTinglysing": "Kartverket registration",
+    "rowMinCash": "Min cash (10% + costs)",
+    "rowBankLoan": "Bank mortgage needed",
+    "rowTotalDebt": "Total debt (incl. existing)",
+    "rowDti": "Debt-to-income (max 5.0x)",
+    "rowMonthly": "Monthly ({rate}% → {stress}% stress)",
+    "share": "Share",
+    "copySummary": "Copy summary",
+    "printBtn": "Print / A4 PDF",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select text manually.",
+    "shareCopied": "Result & link copied.",
+    "shareFailed": "Unable to share or copy link.",
+    "disclaimerShort": "Local estimate only (Norway 2025–2026 rules). Not official legal, tax, or mortgage advice. Source: Finansdepartementet (Utlånsforskriften) & Kartverket.",
+    "rulesHeading": "Norwegian Home Buying Rules (2025–2026)",
+    "rulesDocNote": "Selveier (freehold) incurs 2.5% dokumentavgift on market value (or on land plot share for new builds) plus Kartverket registration fees (545 NOK per document in 2026). Borettslag (co-op) shares are exempt from dokumentavgift (0%), though fellesgjeld counts toward total property value and your 5x debt cap.",
+    "rulesUtlanNote": "Under Utlånsforskriften (2025 rule), buyers generally need at least 10% equity (max 90% LTV) plus cash for purchase costs, total debt cannot exceed 5× gross annual income, and borrowers must pass a +3 percentage point interest rate stress test (minimum 7.0%). Banks have a limited flexibility quota (fleksibilitetskvote).",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built specifically for Norway (NO). Runs 100% locally in your browser with zero server uploads. Figures are estimates for reference only and do not replace formal bank credit assessment or legal/tax advice.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,10 +1287,6 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
@@ -171,645 +1296,132 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
-    "moreApps": "More apps by TaiOne ↗",
-    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareSummaryTemplate": "NO Home Buying ({type}) · Price: {price}\nStamp duty (Dokumentavgift): {doc} (Borettslag saves {saved})\nDebt-to-income: {dti}x / 5.0x · LTV: {ltv}%\nMax affordable price: {maxPrice}",
+    "copyTemplate": "NO Dokumentavgift & 5x DTI ({type})\nPrice: {price} | Equity: {equity} | Income: {income}\nSelveier stamp duty (2.5%): {selDoc} | Min cash: {selCash}\nBorettslag (Fellesgjeld {felles}): 0 kr duty | Min cash: {borCash}\nDebt-to-income: {dti}x (max 5.0x) | LTV: {ltv}%\nStress test ({stress}%): {monthlyStress}/mo"
   },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  "nb": {
+    "name": "Norsk bokmål",
+    "appTitle": "NO Dokumentavgift & 5x DTI",
+    "regionBadge": "NO · 2025–2026",
+    "language": "Språk",
+    "auto": "Automatisk",
+    "help": "Hjelp og regler",
+    "close": "Lukk",
+    "yearWarning": "Regelverk 2025–2026 bør sjekkes ({due}). Kontroller oppdaterte gebyrer hos Kartverket og Utlånsforskriften.",
+    "tabCalc": "Kalkulator",
+    "tabCompare": "Sammenlign & Stresstest",
+    "ownershipLabel": "Eierform (fokus)",
+    "ownSelveier": "Selveier (2,5 % avgift)",
+    "ownBorettslag": "Borettslag (0 % avgift)",
+    "priceLabel": "Kjøpesum / Prisantydning (NOK)",
+    "equityLabel": "Egenkapital (NOK)",
+    "incomeLabel": "Brutto årsinntekt (NOK)",
+    "existingDebtLabel": "Eksisterende gjeld og kredittkortrammer (NOK)",
+    "existingDebtHint": "Studielån (Lånekassen), billån og totale kredittkortrammer.",
+    "fellesgjeldLabel": "Andel fellesgjeld i borettslag (NOK)",
+    "exceptionsSummary": "Unntak og rentestresstest",
+    "newBuildLabel": "Nybygg (2,5 % dokumentavgift kun av tomteverdi)",
+    "landValueLabel": "Tomteverdi (NOK)",
+    "tinglysingLabel": "Inkluder tinglysing hos Kartverket (2 × 545 kr = 1 090 kr)",
+    "interestLabel": "Boliglånsrente (%)",
+    "termLabel": "Nedbetalingstid (år)",
+    "min10Chip": "Sett 10 % + omk.",
+    "loadSample": "Last eksempel",
+    "reset": "Nullstill",
+    "undo": "Angre",
+    "sampleLoaded": "Eksempel for boligkjøp i Norge er lastet.",
+    "resetDone": "Tallene er nullstilt.",
+    "mobileDocLabel": "Dok.avgift",
+    "mobileDtiLabel": "5x gjeld",
+    "mobileMaxLabel": "Maks kjøp",
+    "viewCompareBtn": "Se sammenligning →",
+    "statusQualified": "Innenfor krav",
+    "statusDtiOver": "Over 5x inntekt",
+    "statusEquityShort": "Under 10 % egenkapital",
+    "statusBothFail": "Over 5x og under 10 % EK",
+    "heroMaxLabel": "Maks kjøpesum ({type})",
+    "heroSub": "Minstekrav kontant (10 % + omk.): {cash} · Banklån: {loan}",
+    "gaugeDtiTitle": "5x Gjeldsgrad (Utlånsforskriften)",
+    "gaugeDtiHeadroom": "Ledig lånekapasitet: {room}",
+    "gaugeDtiShort": "Overstiger 5x-grensen med {over}",
+    "gaugeLtvTitle": "10 % Egenkapital / 90 % Belåningsgrad (2025)",
+    "gaugeLtvOk": "Buffer over minstekrav: {extra}",
+    "gaugeLtvShort": "Mangler kontant (inkl. omk.): {short}",
+    "compareTitle": "Selveier vs. Borettslag",
+    "compareSaved": "Borettslag sparer {saved} i dokumentavgift",
+    "colItem": "Post",
+    "colSelveier": "Selveier",
+    "colBorettslag": "Borettslag",
+    "rowPrice": "Kjøpesum",
+    "rowFelles": "Fellesgjeld",
+    "rowDocDuty": "Dokumentavgift (2,5 % vs. 0 %)",
+    "rowTinglysing": "Tinglysingsgebyr (Kartverket)",
+    "rowMinCash": "Min. kontant (10 % + omk.)",
+    "rowBankLoan": "Nødvendig banklån",
+    "rowTotalDebt": "Total gjeld (inkl. eksisterende)",
+    "rowDti": "Gjeldsgrad (maks 5,0x)",
+    "rowMonthly": "Terminbeløp ({rate}% → {stress}% stress)",
+    "share": "Del",
+    "copySummary": "Kopier oversikt",
+    "printBtn": "Skriv ut / A4 PDF",
+    "copied": "Oversikt kopiert til utklippstavlen.",
+    "copyFallback": "Kunne ikke kopiere. Merk og kopier manuelt.",
+    "shareCopied": "Resultat og lenke kopiert.",
+    "shareFailed": "Kunne ikke dele eller kopiere lenke.",
+    "disclaimerShort": "Kun lokalt estimat (Norge 2025–2026). Ikke formell juridisk, skattemessig eller finansiell rådgivning. Kilde: Finansdepartementet (Utlånsforskriften) og Kartverket.",
+    "rulesHeading": "Norske regler for boligkjøp (2025–2026)",
+    "rulesDocNote": "Selveier utløser 2,5 % dokumentavgift av markedsverdi (kun tomteverdi ved nybygg) pluss tinglysingsgebyr hos Kartverket (545 kr per dokument i 2026). Borettslag har 0 % dokumentavgift, men fellesgjeld regnes med i totalpris og i 5x-grensen.",
+    "rulesUtlanNote": "Etter Utlånsforskriften (2025-regelen) kreves normalt minst 10 % egenkapital (maks 90 % belåningsgrad) pluss kontanter til omkostninger, samlet gjeld kan ikke overstige 5× brutto årsinntekt, og økonomien må tåle +3 prosentpoeng renteøkning (minst 7,0 %). Bankene har en begrenset fleksibilitetskvote.",
+    "regionHeading": "Gjeldende område og ansvarsfraskrivelse",
+    "regionNotice": "Utviklet spesielt for Norge (NO). Beregnes 100 % lokalt i nettleseren uten opplasting til server. Tallene er kun veiledende estimater og erstatter ikke bankens kredittvurdering eller juridisk/skattemessig rådgivning.",
+    "moreApps": "Flere apper fra TaiOne ↗",
+    "moreAppsAria": "Flere apper fra TaiOne (åpnes i ny fane)",
+    "pastTitle": "Versjonshistorikk",
+    "pastCurrent": "Gjeldende versjon",
+    "pastHint": "Åpne en fast versjon i ny fane med egne innstillinger, eller last ned HTML-filen. Gjeldende app endres ikke.",
+    "openPast": "Åpne",
+    "savePast": "Last ned",
+    "pastAll": "Vis alle versjoner",
+    "pastLoading": "Laster…",
+    "pastEmpty": "Ingen tidligere versjoner tilgjengelig.",
+    "pastUnavailable": "Koble til internett og åpne versjonshistorikk på nytt for å prøve igjen.",
+    "installApple": "I Safari trykker du Del → Legg til på Hjem-skjerm → Legg til.",
+    "installAndroid": "I Chrome åpner du ⋮-menyen og velger Installer app eller Legg til på startskjermen.",
+    "download": "Last ned frakoblet HTML",
+    "browserUpdates": "Nettleseren ser etter oppdateringer når du åpner denne siden.",
+    "updates": "For å oppdatere denne installerte appen velger du «Se etter oppdateringer og installer». Ny versjon trer i kraft neste gang du åpner den.",
+    "downloadHelp": "Lagre gjeldende versjon som en frakoblet HTML-fil. Dette oppdaterer ikke den installerte appen.",
+    "fixedVersion": "HTML-filen oppdaterer aldri seg selv, selv når du er tilkoblet. Last den ned på nytt for å få nyere versjon.",
+    "author": "TaiOne høres ut som Taiwan. Hvis disse små verktøyene gjør dagen din litt enklere, håper jeg de bringer Taiwan litt nærmere hjertet ditt.",
+    "feedback": "Meld feil / forslag / ønske",
+    "checkUpdate": "Se etter oppdateringer og installer",
+    "checking": "Sjekker…",
+    "latest": "Allerede oppdatert.",
+    "updated": "Oppdatering lagret. Tas i bruk neste gang du åpner appen.",
+    "updateFailed": "Oppdatering mislyktes. Prøv igjen når du er på nett.",
+    "shareSummaryTemplate": "NO Boligkjøp ({type}) · Pris: {price}\nDokumentavgift: {doc} (Borettslag sparer {saved})\nGjeldsgrad: {dti}x / 5,0x · Belåning: {ltv}%\nMaks kjøpesum: {maxPrice}",
+    "copyTemplate": "NO Dokumentavgift & 5x DTI ({type})\nKjøpesum: {price} | Egenkapital: {equity} | Inntekt: {income}\nSelveier dok.avgift (2,5 %): {selDoc} | Min. kontant: {selCash}\nBorettslag (fellesgjeld {felles}): 0 kr avgift | Min. kontant: {borCash}\nGjeldsgrad: {dti}x (maks 5,0x) | Belåningsgrad: {ltv}%\nStresstest ({stress}%): {monthlyStress}/mnd"
   }
 };
 
-function matchLanguage(tag) {
-  if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+function matchLanguage(code) {
+  if (!code) return null;
+  const clean = String(code).trim().toLowerCase().replaceAll('_', '-');
+  if (!clean || clean === 'auto') return null;
+  if (clean === 'nb' || clean.startsWith('nb-') || clean === 'nn' || clean.startsWith('nn-') || clean === 'no' || clean.startsWith('no-')) {
+    return 'nb';
   }
-  if (Object.hasOwn(messages, base)) return base;
+  if (clean === 'en' || clean.startsWith('en-')) return 'en';
+  return null;
 }
 
-function detectLanguage(preferences, language) {
-  const primary = preferences?.[0] || language;
+function detectLanguage(list, fallback = '') {
+  const primary = Array.isArray(list) && list.length ? list[0] : fallback;
   return matchLanguage(primary) || 'en';
 }
 
@@ -818,16 +1430,288 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Norway Home Buying Calculator:
+// 1. Selveier 2.5% Dokumentavgift vs Borettslag (0% stamp duty + fellesgjeld)
+// 2. Utlånsforskriften (2025-2026): 10% equity (90% max LTV), 5x gross income total debt cap,
+//    and +3 percentage points / min 7.0% interest rate stress test.
+// 3. Kartverket tinglysingsgebyr (545 NOK per document in 2026).
+// All monetary values are integer NOK for zero rounding drift.
+
+const LAW_META = Object.freeze({
+  region: 'NO',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'Finansdepartementet (Utlånsforskriften) & Kartverket (Dokumentavgift)',
+  officialUrl: 'https://www.regjeringen.no/no/tema/okonomi-og-budsjett/finansmarkedene/utlansforskriften/id2950469/'
+});
+
+const DOKUMENTAVGIFT_BPS = 250; // 2.5%
+const TINGLYSING_PER_DOC_NOK = 545; // 2026 Kartverket fee per document (skjøte/andel + pantedokument)
+const TINGLYSING_DOCS = 2;
+const EQUITY_MIN_PCT = 10; // 2025 Utlånsforskriften: 10% equity / 90% max LTV
+const LTV_MAX_PCT = 90;
+const DTI_MAX_CAP = 5; // 5x gross annual income
+const STRESS_ADD_PCT = 3;
+const STRESS_FLOOR_PCT = 7;
+const MAX_NOK = 200_000_000;
+
+const DEFAULT_CONFIG = Object.freeze({
+  schemaVersion: 1,
+  ownership: 'selveier',
+  price: 4_500_000,
+  equity: 750_000,
+  income: 850_000,
+  existingDebt: 350_000,
+  fellesgjeld: 500_000,
+  isNewBuild: false,
+  landValue: 1_200_000,
+  includeTinglysing: true,
+  interestRate: 5.25,
+  termYears: 25
+});
+
+function clampNok(val, fallback = 0) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(MAX_NOK, Math.max(0, Math.round(n)));
+}
+
+function clampRate(val, fallback = 5.25) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(20, Math.max(0, Math.round(n * 100) / 100));
+}
+
+function clampYears(val, fallback = 25) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(40, Math.max(5, Math.round(n)));
+}
+
+function normalizeConfig(input = {}) {
+  const ownership = input.ownership === 'borettslag' ? 'borettslag' : 'selveier';
+  const price = clampNok(input.price, DEFAULT_CONFIG.price);
+  const equity = clampNok(input.equity, DEFAULT_CONFIG.equity);
+  const income = clampNok(input.income, DEFAULT_CONFIG.income);
+  const existingDebt = clampNok(input.existingDebt, DEFAULT_CONFIG.existingDebt);
+  const fellesgjeld = clampNok(input.fellesgjeld, DEFAULT_CONFIG.fellesgjeld);
+  const isNewBuild = Boolean(input.isNewBuild);
+  const landValue = clampNok(input.landValue, DEFAULT_CONFIG.landValue);
+  const includeTinglysing = input.includeTinglysing === undefined ? true : Boolean(input.includeTinglysing);
+  const interestRate = clampRate(input.interestRate, DEFAULT_CONFIG.interestRate);
+  const termYears = clampYears(input.termYears, DEFAULT_CONFIG.termYears);
+
+  return {
+    schemaVersion: 1,
+    ownership,
+    price,
+    equity,
+    income,
+    existingDebt,
+    fellesgjeld,
+    isNewBuild,
+    landValue,
+    includeTinglysing,
+    interestRate,
+    termYears
+  };
+}
+
+function parseUtcDateMs(ymd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+  if (!m) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function isLawReviewDue(referenceDate = new Date()) {
+  const dueMs = parseUtcDateMs(LAW_META.reviewDue);
+  if (!Number.isFinite(dueMs)) return false;
+  const d = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+  if (Number.isNaN(d.getTime())) return false;
+  const todayUtcMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return todayUtcMs > dueMs;
+}
+
+function monthlyAnnuityNok(principalNok, annualRatePct, years) {
+  if (principalNok <= 0 || years <= 0) return 0;
+  const months = years * 12;
+  const r = annualRatePct / 100 / 12;
+  if (r <= 0) return Math.round(principalNok / months);
+  const factor = Math.pow(1 + r, months);
+  return Math.round((principalNok * r * factor) / (factor - 1));
+}
+
+function evaluateScenario(cfg, kind) {
+  const isBorettslag = kind === 'borettslag';
+  const purchasePrice = cfg.price;
+  const fellesgjeld = isBorettslag ? cfg.fellesgjeld : 0;
+  const totalPropertyValue = purchasePrice + fellesgjeld;
+
+  const docDutyBasis = isBorettslag
+    ? 0
+    : (cfg.isNewBuild ? Math.min(purchasePrice, cfg.landValue) : purchasePrice);
+  const dokumentavgift = isBorettslag ? 0 : Math.round((docDutyBasis * DOKUMENTAVGIFT_BPS) / 10000);
+  const tinglysing = cfg.includeTinglysing ? TINGLYSING_PER_DOC_NOK * TINGLYSING_DOCS : 0;
+  const omkostninger = dokumentavgift + tinglysing;
+
+  const totalCashAndLoanNeeded = purchasePrice + omkostninger;
+  const bankLoanNeeded = Math.max(0, totalCashAndLoanNeeded - cfg.equity);
+  const equityUsedForPurchase = totalCashAndLoanNeeded - bankLoanNeeded;
+  const leftoverEquity = Math.max(0, cfg.equity - totalCashAndLoanNeeded);
+
+  const totalHousingDebt = bankLoanNeeded + fellesgjeld;
+  const totalDebtAfter = totalHousingDebt + cfg.existingDebt;
+
+  // Utlånsforskriften 10% equity / 90% LTV rule (on property price + fellesgjeld)
+  const minEquity10Pct = Math.round((totalPropertyValue * EQUITY_MIN_PCT) / 100);
+  const minCashRequired = minEquity10Pct + omkostninger;
+  const equityShortfall = Math.max(0, minCashRequired - cfg.equity);
+  const ltvPct = totalPropertyValue > 0 ? (totalHousingDebt / totalPropertyValue) * 100 : 0;
+  const passesEquity = cfg.equity >= minCashRequired && ltvPct <= LTV_MAX_PCT + 1e-9;
+
+  // Utlånsforskriften 5x gross income total debt cap
+  const maxTotalDebt5x = cfg.income * DTI_MAX_CAP;
+  const maxHousingDebt5x = Math.max(0, maxTotalDebt5x - cfg.existingDebt);
+  const dtiRatio = cfg.income > 0 ? totalDebtAfter / cfg.income : (totalDebtAfter > 0 ? Infinity : 0);
+  const dtiHeadroom = maxTotalDebt5x - totalDebtAfter;
+  const dtiShortfall = Math.max(0, totalDebtAfter - maxTotalDebt5x);
+  const passesDti = totalDebtAfter <= maxTotalDebt5x;
+
+  // Max affordable purchase price under both 5x DTI and 10% equity rules
+  let maxPriceByDti;
+  let maxPriceByEquity;
+  if (isBorettslag) {
+    const maxBankLoanDti = Math.max(0, maxTotalDebt5x - cfg.existingDebt - fellesgjeld);
+    maxPriceByDti = Math.max(0, maxBankLoanDti + cfg.equity - tinglysing);
+    const equityForPriceAndFelles = cfg.equity - tinglysing;
+    maxPriceByEquity = Math.max(0, Math.floor((equityForPriceAndFelles * 100) / EQUITY_MIN_PCT) - fellesgjeld);
+  } else if (cfg.isNewBuild) {
+    const fixedDocDuty = Math.round((cfg.landValue * DOKUMENTAVGIFT_BPS) / 10000);
+    maxPriceByDti = Math.max(0, maxHousingDebt5x + cfg.equity - tinglysing - fixedDocDuty);
+    maxPriceByEquity = Math.max(0, Math.floor(((cfg.equity - tinglysing - fixedDocDuty) * 100) / EQUITY_MIN_PCT));
+  } else {
+    // (1 + 0.025) * price <= maxHousingDebt5x + equity - tinglysing
+    maxPriceByDti = Math.max(0, Math.floor(((maxHousingDebt5x + cfg.equity - tinglysing) * 10000) / (10000 + DOKUMENTAVGIFT_BPS)));
+    // (0.10 + 0.025) * price <= equity - tinglysing
+    maxPriceByEquity = Math.max(0, Math.floor(((cfg.equity - tinglysing) * 10000) / (EQUITY_MIN_PCT * 100 + DOKUMENTAVGIFT_BPS)));
+  }
+
+  const maxAffordablePrice = Math.max(0, Math.min(maxPriceByDti, maxPriceByEquity));
+  const stressRatePct = Math.max(STRESS_FLOOR_PCT, Math.round((cfg.interestRate + STRESS_ADD_PCT) * 100) / 100);
+  const monthlyCurrent = monthlyAnnuityNok(bankLoanNeeded, cfg.interestRate, cfg.termYears);
+  const monthlyStress = monthlyAnnuityNok(bankLoanNeeded, stressRatePct, cfg.termYears);
+  const monthlyStressDelta = monthlyStress - monthlyCurrent;
+
+  let bottleneck = 'ok';
+  if (!passesDti && !passesEquity) bottleneck = 'both';
+  else if (!passesDti) bottleneck = 'dti';
+  else if (!passesEquity) bottleneck = 'equity';
+
+  return {
+    kind,
+    purchasePrice,
+    fellesgjeld,
+    totalPropertyValue,
+    docDutyBasis,
+    dokumentavgift,
+    tinglysing,
+    omkostninger,
+    totalCashAndLoanNeeded,
+    bankLoanNeeded,
+    equityUsedForPurchase,
+    leftoverEquity,
+    totalHousingDebt,
+    totalDebtAfter,
+    minEquity10Pct,
+    minCashRequired,
+    equityShortfall,
+    ltvPct,
+    passesEquity,
+    maxTotalDebt5x,
+    maxHousingDebt5x,
+    dtiRatio,
+    dtiHeadroom,
+    dtiShortfall,
+    passesDti,
+    maxPriceByDti,
+    maxPriceByEquity,
+    maxAffordablePrice,
+    stressRatePct,
+    monthlyCurrent,
+    monthlyStress,
+    monthlyStressDelta,
+    qualified: passesDti && passesEquity,
+    bottleneck
+  };
+}
+
+function evaluateCalculation(input) {
+  const config = normalizeConfig(input);
+  const selveier = evaluateScenario(config, 'selveier');
+  const borettslag = evaluateScenario(config, 'borettslag');
+  const active = config.ownership === 'borettslag' ? borettslag : selveier;
+  const stampDutySaved = selveier.dokumentavgift - borettslag.dokumentavgift;
+  const cashSaved = selveier.omkostninger - borettslag.omkostninger;
+
+  return {
+    config,
+    selveier,
+    borettslag,
+    active,
+    stampDutySaved,
+    cashSaved
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    DOKUMENTAVGIFT_BPS,
+    TINGLYSING_PER_DOC_NOK,
+    TINGLYSING_DOCS,
+    EQUITY_MIN_PCT,
+    LTV_MAX_PCT,
+    DTI_MAX_CAP,
+    STRESS_ADD_PCT,
+    STRESS_FLOOR_PCT,
+    MAX_NOK,
+    DEFAULT_CONFIG,
+    clampNok,
+    clampRate,
+    clampYears,
+    normalizeConfig,
+    parseUtcDateMs,
+    isLawReviewDue,
+    monthlyAnnuityNok,
+    evaluateScenario,
+    evaluateCalculation
+  };
+}
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
 const storageKey = 'no-bolig-doc.language';
+const stateKey = 'no-bolig-doc.state.v1';
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let activeTab = 'calc';
+let lastUndoSnapshot = null;
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? (options.canUndo ? 4000 : 2000);
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  toastText.textContent = String(message ?? '');
+  if (undoBtn) undoBtn.hidden = !options.canUndo;
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
@@ -835,35 +1719,458 @@ function showToast(message, durationMs = 1800) {
   toast.classList.add('show');
   toastTimer = setTimeout(() => {
     toast.classList.remove('show');
+    if (undoBtn) undoBtn.hidden = true;
     if (typeof toast.hidePopover === 'function') {
       try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     }
   }, durationMs);
 }
+
+function encodeHashState(cfg) {
+  const payload = [
+    cfg.ownership === 'borettslag' ? 'b' : 's',
+    cfg.price,
+    cfg.equity,
+    cfg.income,
+    cfg.existingDebt,
+    cfg.fellesgjeld,
+    cfg.isNewBuild ? 1 : 0,
+    cfg.landValue,
+    cfg.includeTinglysing ? 1 : 0,
+    cfg.interestRate,
+    cfg.termYears
+  ].join(',');
+  return '#s=' + payload;
+}
+
+function decodeHashState(hashStr) {
+  if (!hashStr || !hashStr.startsWith('#s=')) return null;
+  const parts = hashStr.slice(3).split(',');
+  if (parts.length < 6) return null;
+  return normalizeConfig({
+    ownership: parts[0] === 'b' ? 'borettslag' : 'selveier',
+    price: Number(parts[1]),
+    equity: Number(parts[2]),
+    income: Number(parts[3]),
+    existingDebt: Number(parts[4]),
+    fellesgjeld: Number(parts[5]),
+    isNewBuild: parts[6] === '1',
+    landValue: parts[7] !== undefined ? Number(parts[7]) : DEFAULT_CONFIG.landValue,
+    includeTinglysing: parts[8] !== undefined ? parts[8] === '1' : true,
+    interestRate: parts[9] !== undefined ? Number(parts[9]) : DEFAULT_CONFIG.interestRate,
+    termYears: parts[10] !== undefined ? Number(parts[10]) : DEFAULT_CONFIG.termYears
+  });
+}
+
+function loadState() {
+  const fromHash = decodeHashState(location.hash);
+  if (fromHash) return fromHash;
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {}
+}
+
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function fmtNok(amount) {
+  const rounded = Math.round(Number(amount) || 0);
+  return rounded.toLocaleString('nb-NO').replace(/\u00a0/g, ' ') + ' kr';
+}
+
+function fmtRatio(ratio, code) {
+  if (!Number.isFinite(ratio)) return '∞';
+  const s = ratio.toFixed(2);
+  return code === 'nb' ? s.replace('.', ',') : s;
+}
+
+function fmtPct(pct, code) {
+  const s = Number(pct || 0).toFixed(1);
+  return code === 'nb' ? s.replace('.', ',') : s;
+}
+
+function fmtRate(rate, code) {
+  const rounded = Math.round(Number(rate || 0) * 100) / 100;
+  const s = Number.isInteger(rounded) ? rounded.toFixed(1) : String(rounded);
+  return code === 'nb' ? s.replace('.', ',') : s;
+}
+
+function fmtMsg(template, vars) {
+  let out = String(template || '');
+  for (const [k, v] of Object.entries(vars)) {
+    out = out.replaceAll('{' + k + '}', String(v));
+  }
+  return out;
+}
+
+function syncInputsFromState() {
+  el('priceInput').value = String(state.price);
+  el('equityInput').value = String(state.equity);
+  el('incomeInput').value = String(state.income);
+  el('existingDebtInput').value = String(state.existingDebt);
+  el('fellesInput').value = String(state.fellesgjeld);
+  el('newBuildCheck').checked = Boolean(state.isNewBuild);
+  el('landValueInput').value = String(state.landValue);
+  el('landValueRow').hidden = !state.isNewBuild;
+  el('tinglysingCheck').checked = Boolean(state.includeTinglysing);
+  el('rateInput').value = String(state.interestRate);
+  el('termInput').value = String(state.termYears);
+
+  el('ownSelveier').setAttribute('aria-pressed', state.ownership === 'selveier' ? 'true' : 'false');
+  el('ownBorettslag').setAttribute('aria-pressed', state.ownership === 'borettslag' ? 'true' : 'false');
+
+  for (const chip of document.querySelectorAll('.price-chip')) {
+    const val = Number(chip.dataset.price);
+    chip.classList.toggle('is-active', val === state.price);
+  }
+}
+
+function setTab(tabName) {
+  activeTab = tabName === 'compare' ? 'compare' : 'calc';
+  const isCalc = activeTab === 'calc';
+  el('tabCalc').setAttribute('aria-selected', isCalc ? 'true' : 'false');
+  el('tabCompare').setAttribute('aria-selected', isCalc ? 'false' : 'true');
+  el('panelCalc').classList.toggle('is-active', isCalc);
+  el('panelCompare').classList.toggle('is-active', !isCalc);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateCalculation(state);
+  const act = res.active;
+  const sel = res.selveier;
+  const bor = res.borettslag;
+
+  // Cross-year review due banner (R130)
+  const reviewBanner = el('lawReviewBanner');
+  if (reviewBanner) {
+    const due = isLawReviewDue(new Date());
+    reviewBanner.hidden = !due;
+    if (due) {
+      el('lawReviewText').textContent = fmtMsg(t.yearWarning, { due: LAW_META.reviewDue });
+    }
+  }
+
+  const typeLabel = state.ownership === 'borettslag' ? t.colBorettslag : t.colSelveier;
+  el('heroLabel').textContent = fmtMsg(t.heroMaxLabel, { type: typeLabel });
+  el('heroMaxOutput').textContent = fmtNok(act.maxAffordablePrice);
+  el('heroSub').textContent = fmtMsg(t.heroSub, {
+    cash: fmtNok(act.minCashRequired),
+    loan: fmtNok(act.bankLoanNeeded)
+  });
+
+  // Status badge (desktop & mobile)
+  let statusText = t.statusQualified;
+  let badgeClass = 'status-badge is-ok';
+  if (act.bottleneck === 'both') {
+    statusText = t.statusBothFail;
+    badgeClass = 'status-badge is-fail';
+  } else if (act.bottleneck === 'dti') {
+    statusText = t.statusDtiOver;
+    badgeClass = 'status-badge is-fail';
+  } else if (act.bottleneck === 'equity') {
+    statusText = t.statusEquityShort;
+    badgeClass = 'status-badge is-warn';
+  }
+
+  const heroBadge = el('heroStatusBadge');
+  heroBadge.textContent = statusText;
+  heroBadge.className = badgeClass;
+
+  const mvBadge = el('mvStatusBadge');
+  mvBadge.textContent = statusText;
+  mvBadge.className = badgeClass;
+
+  el('mvDocVal').textContent = fmtNok(act.dokumentavgift);
+  el('mvDtiVal').textContent = fmtRatio(act.dtiRatio, code) + 'x';
+  el('mvMaxVal').textContent = fmtNok(act.maxAffordablePrice);
+
+  // 5x DTI gauge
+  const dtiPct = Number.isFinite(act.dtiRatio) ? Math.min(100, Math.max(0, (act.dtiRatio / DTI_MAX_CAP) * 100)) : 100;
+  el('dtiRatioVal').textContent = fmtRatio(act.dtiRatio, code) + 'x / ' + fmtRatio(DTI_MAX_CAP, code) + 'x';
+  const dtiBar = el('dtiBarFill');
+  dtiBar.style.width = dtiPct.toFixed(1) + '%';
+  dtiBar.className = 'bar-fill' + (!act.passesDti ? ' is-fail' : (act.dtiRatio >= 4.5 ? ' is-warn' : ''));
+  el('dtiNote').textContent = act.passesDti
+    ? fmtMsg(t.gaugeDtiHeadroom, { room: fmtNok(act.dtiHeadroom) })
+    : fmtMsg(t.gaugeDtiShort, { over: fmtNok(act.dtiShortfall) });
+
+  // 10% Equity / 90% LTV gauge
+  const ltvBarPct = Math.min(100, Math.max(0, (act.ltvPct / LTV_MAX_PCT) * 100));
+  el('ltvPctVal').textContent = fmtPct(act.ltvPct, code) + '% / ' + fmtPct(LTV_MAX_PCT, code) + '%';
+  const ltvBar = el('ltvBarFill');
+  ltvBar.style.width = ltvBarPct.toFixed(1) + '%';
+  ltvBar.className = 'bar-fill' + (!act.passesEquity ? ' is-fail' : (act.ltvPct >= 86 ? ' is-warn' : ''));
+  el('ltvNote').textContent = act.passesEquity
+    ? fmtMsg(t.gaugeLtvOk, { extra: fmtNok(state.equity - act.minCashRequired) })
+    : fmtMsg(t.gaugeLtvShort, { short: fmtNok(act.equityShortfall) });
+
+  // Comparison Table
+  el('thSelveier').classList.toggle('is-focus', state.ownership === 'selveier');
+  el('thBorettslag').classList.toggle('is-focus', state.ownership === 'borettslag');
+  el('savedPill').textContent = fmtMsg(t.compareSaved, { saved: fmtNok(res.stampDutySaved) });
+
+  el('cmpSelPrice').textContent = fmtNok(sel.purchasePrice);
+  el('cmpBorPrice').textContent = fmtNok(bor.purchasePrice);
+  el('cmpSelFelles').textContent = fmtNok(sel.fellesgjeld);
+  el('cmpBorFelles').textContent = fmtNok(bor.fellesgjeld);
+  el('cmpSelDoc').textContent = fmtNok(sel.dokumentavgift);
+  el('cmpBorDoc').textContent = fmtNok(bor.dokumentavgift);
+  el('cmpSelTing').textContent = fmtNok(sel.tinglysing);
+  el('cmpBorTing').textContent = fmtNok(bor.tinglysing);
+  el('cmpSelCash').textContent = fmtNok(sel.minCashRequired);
+  el('cmpBorCash').textContent = fmtNok(bor.minCashRequired);
+  el('cmpSelLoan').textContent = fmtNok(sel.bankLoanNeeded);
+  el('cmpBorLoan').textContent = fmtNok(bor.bankLoanNeeded);
+  el('cmpSelDebt').textContent = fmtNok(sel.totalDebtAfter);
+  el('cmpBorDebt').textContent = fmtNok(bor.totalDebtAfter);
+  el('cmpSelDti').textContent = fmtRatio(sel.dtiRatio, code) + 'x';
+  el('cmpBorDti').textContent = fmtRatio(bor.dtiRatio, code) + 'x';
+
+  el('rowMonthlyLabel').textContent = fmtMsg(t.rowMonthly, {
+    rate: fmtRate(state.interestRate, code),
+    stress: fmtRate(act.stressRatePct, code)
+  });
+  el('cmpSelMonthly').textContent = fmtNok(sel.monthlyCurrent) + ' → ' + fmtNok(sel.monthlyStress);
+  el('cmpBorMonthly').textContent = fmtNok(bor.monthlyCurrent) + ' → ' + fmtNok(bor.monthlyStress);
+}
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
   const fb = el('feedback');
   if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const ver = typeof RELEASE === 'string' ? RELEASE : 'v001';
     const params = new URLSearchParams({ app: 'no-bolig-doc', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  render();
 }
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+function bindNumericInput(id, field, parser = clampNok) {
+  const input = el(id);
+  if (!input) return;
+  input.addEventListener('input', () => {
+    const raw = input.value.trim();
+    const val = raw === '' ? 0 : parser(raw, state[field]);
+    updateState({ [field]: val });
+    if (field === 'price') {
+      for (const chip of document.querySelectorAll('.price-chip')) {
+        chip.classList.toggle('is-active', Number(chip.dataset.price) === val);
+      }
+    }
+  });
+}
+
+bindNumericInput('priceInput', 'price', clampNok);
+bindNumericInput('equityInput', 'equity', clampNok);
+bindNumericInput('incomeInput', 'income', clampNok);
+bindNumericInput('existingDebtInput', 'existingDebt', clampNok);
+bindNumericInput('fellesInput', 'fellesgjeld', clampNok);
+bindNumericInput('landValueInput', 'landValue', clampNok);
+bindNumericInput('rateInput', 'interestRate', clampRate);
+bindNumericInput('termInput', 'termYears', clampYears);
+
+el('ownSelveier').onclick = () => {
+  updateState({ ownership: 'selveier' });
+  syncInputsFromState();
+};
+el('ownBorettslag').onclick = () => {
+  updateState({ ownership: 'borettslag' });
+  syncInputsFromState();
+};
+
+for (const chip of document.querySelectorAll('.price-chip')) {
+  chip.onclick = () => {
+    const price = Number(chip.dataset.price);
+    updateState({ price });
+    syncInputsFromState();
+  };
+}
+
+el('minEquityBtn').onclick = () => {
+  const res = evaluateCalculation(state);
+  updateState({ equity: res.active.minCashRequired });
+  syncInputsFromState();
+};
+
+el('newBuildCheck').onchange = () => {
+  const checked = el('newBuildCheck').checked;
+  el('landValueRow').hidden = !checked;
+  updateState({ isNewBuild: checked });
+};
+
+el('tinglysingCheck').onchange = () => {
+  updateState({ includeTinglysing: el('tinglysingCheck').checked });
+};
+
+el('tabCalc').onclick = () => setTab('calc');
+el('tabCompare').onclick = () => setTab('compare');
+el('mvCompareBtn').onclick = () => setTab('compare');
+
+el('loadSampleBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  syncInputsFromState();
+  render();
+  showToast(messages[currentLang()].sampleLoaded, { canUndo: true });
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig({
+    ...DEFAULT_CONFIG,
+    price: 0,
+    equity: 0,
+    income: 0,
+    existingDebt: 0,
+    fellesgjeld: 0
+  });
+  saveState();
+  syncInputsFromState();
+  render();
+  showToast(messages[currentLang()].resetDone, { canUndo: true });
+};
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    if (!lastUndoSnapshot) return;
+    state = normalizeConfig(lastUndoSnapshot);
+    lastUndoSnapshot = null;
+    saveState();
+    syncInputsFromState();
+    render();
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  };
+}
+
+async function copyWithFallback(text, okMsg, failMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? okMsg : failMsg);
+  } catch {
+    showToast(failMsg);
+  }
+}
+
+el('copySummary').onclick = () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateCalculation(state);
+  const act = res.active;
+  const typeLabel = state.ownership === 'borettslag' ? t.colBorettslag : t.colSelveier;
+  const summary = fmtMsg(t.copyTemplate, {
+    type: typeLabel,
+    price: fmtNok(state.price),
+    equity: fmtNok(state.equity),
+    income: fmtNok(state.income),
+    selDoc: fmtNok(res.selveier.dokumentavgift),
+    selCash: fmtNok(res.selveier.minCashRequired),
+    felles: fmtNok(state.fellesgjeld),
+    borCash: fmtNok(res.borettslag.minCashRequired),
+    dti: fmtRatio(act.dtiRatio, code),
+    ltv: fmtPct(act.ltvPct, code),
+    stress: fmtRate(act.stressRatePct, code),
+    monthlyStress: fmtNok(act.monthlyStress)
+  });
+  copyWithFallback(summary, t.copied, t.copyFallback);
+};
+
+el('share').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateCalculation(state);
+  const act = res.active;
+  const typeLabel = state.ownership === 'borettslag' ? t.colBorettslag : t.colSelveier;
+  const hash = encodeHashState(state);
+  const baseUrl = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+  const shareUrl = baseUrl ? baseUrl + hash : '';
+  const summary = fmtMsg(t.shareSummaryTemplate, {
+    type: typeLabel,
+    price: fmtNok(state.price),
+    doc: fmtNok(act.dokumentavgift),
+    saved: fmtNok(res.stampDutySaved),
+    dti: fmtRatio(act.dtiRatio, code),
+    ltv: fmtPct(act.ltvPct, code),
+    maxPrice: fmtNok(act.maxAffordablePrice)
+  });
+  const fullText = shareUrl ? summary + '\n' + shareUrl : summary;
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(shareUrl ? { title: t.appTitle, text: summary, url: shareUrl } : { title: t.appTitle, text: summary });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  await copyWithFallback(fullText, t.shareCopied, t.shareFailed);
+};
+
+el('printBtn').onclick = () => {
+  if (typeof window.print === 'function') window.print();
+};
+
 language.onchange = () => {
   choice = matchLanguage(language.value);
   try {
@@ -873,60 +2180,17 @@ language.onchange = () => {
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
-  };
-}
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+syncInputsFromState();
+setTab('calc');
+translate();
 </script>
 </body>
 </html>

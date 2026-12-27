@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="NO">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="no-bolig-doc — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Norway home buying calculator: Selveier 2.5% Dokumentavgift vs Borettslag (0% stamp duty + fellesgjeld), Utlånsforskriften 10% equity (2025 rule) and 5x income debt cap.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="no-bolig-doc">
-  <meta property="og:description" content="no-bolig-doc — a simple offline counter for phones, tablets and desktops.">
-  <title>no-bolig-doc</title>
+  <meta property="og:title" content="NO Dokumentavgift &amp; 5x DTI">
+  <meta property="og:description" content="Compare Selveier 2.5% Dokumentavgift vs Borettslag 0% + fellesgjeld, 10% equity, 5x DTI cap, and 7% stress test offline.">
+  <title>NO Dokumentavgift &amp; 5x DTI</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,28 +26,290 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">no-bolig-doc</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">NO Dokumentavgift &amp; 5x DTI</strong>
+          <span class="region-badge" data-text="regionBadge">NO · 2025–2026</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version">v001</small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="year-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.8"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Calculator</button>
+      <button id="tabCompare" type="button" role="tab" aria-selected="false" aria-controls="panelCompare" data-text="tabCompare">Compare &amp; Stress Test</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" role="tabpanel" aria-labelledby="tabCalc">
+        <div class="mobile-verdict-strip" aria-live="polite">
+          <div class="mv-top">
+            <span id="mvStatusBadge" class="status-badge is-ok">Qualified</span>
+            <button id="mvCompareBtn" type="button" class="mv-link-btn" data-text="viewCompareBtn">Full comparison →</button>
+          </div>
+          <div class="mv-metrics tabular">
+            <div><span data-text="mobileDocLabel">Stamp duty</span><strong id="mvDocVal" dir="ltr">112 500 kr</strong></div>
+            <div><span data-text="mobileDtiLabel">5x DTI</span><strong id="mvDtiVal" dir="ltr">4.96x</strong></div>
+            <div><span data-text="mobileMaxLabel">Max budget</span><strong id="mvMaxVal" dir="ltr">4 535 521 kr</strong></div>
+          </div>
+        </div>
+
+        <div class="card controls-card">
+          <div class="field">
+            <span class="field-label" data-text="ownershipLabel">Property type (focus)</span>
+            <div class="seg-row" role="group">
+              <button id="ownSelveier" type="button" class="seg-btn" data-own="selveier" aria-pressed="true" data-text="ownSelveier">Selveier (2.5% duty)</button>
+              <button id="ownBorettslag" type="button" class="seg-btn" data-own="borettslag" aria-pressed="false" data-text="ownBorettslag">Borettslag (0% duty)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="priceInput" data-text="priceLabel">Purchase price (Prisantydning, NOK)</label>
+            <div class="input-box">
+              <input id="priceInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="50000" value="4500000" dir="ltr">
+              <span class="unit-tag" dir="ltr">kr</span>
+            </div>
+            <div class="chip-row" role="group" aria-label="Price presets">
+              <button type="button" class="chip price-chip" data-price="3000000" dir="ltr">3M</button>
+              <button type="button" class="chip price-chip" data-price="4500000" dir="ltr">4.5M</button>
+              <button type="button" class="chip price-chip" data-price="6000000" dir="ltr">6M</button>
+              <button type="button" class="chip price-chip" data-price="8000000" dir="ltr">8M</button>
+            </div>
+          </div>
+
+          <div class="field-pair">
+            <div class="field">
+              <label for="equityInput" data-text="equityLabel">Equity / cash savings (Egenkapital, NOK)</label>
+              <div class="input-box">
+                <input id="equityInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="25000" value="750000" dir="ltr">
+                <span class="unit-tag" dir="ltr">kr</span>
+              </div>
+              <div class="chip-row">
+                <button id="minEquityBtn" type="button" class="mini-chip" data-text="min10Chip">Set 10% + costs</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="incomeInput" data-text="incomeLabel">Gross annual income (Bruttoinntekt, NOK)</label>
+              <div class="input-box">
+                <input id="incomeInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="25000" value="850000" dir="ltr">
+                <span class="unit-tag" dir="ltr">kr</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-pair">
+            <div class="field">
+              <label for="existingDebtInput" data-text="existingDebtLabel">Existing debt &amp; credit limits (NOK)</label>
+              <div class="input-box">
+                <input id="existingDebtInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="25000" value="350000" dir="ltr">
+                <span class="unit-tag" dir="ltr">kr</span>
+              </div>
+              <small class="field-hint" data-text="existingDebtHint">Student loan (Lånekassen), car loan &amp; total credit card limits.</small>
+            </div>
+
+            <div class="field">
+              <label for="fellesInput" data-text="fellesgjeldLabel">Co-op shared debt (Fellesgjeld, NOK)</label>
+              <div class="input-box">
+                <input id="fellesInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="25000" value="500000" dir="ltr">
+                <span class="unit-tag" dir="ltr">kr</span>
+              </div>
+            </div>
+          </div>
+
+          <details id="exceptionsDetails" class="exceptions-box">
+            <summary data-text="exceptionsSummary">Exceptions &amp; stress test options</summary>
+            <div class="exceptions-body">
+              <label class="check-row" for="newBuildCheck">
+                <input id="newBuildCheck" type="checkbox">
+                <span data-text="newBuildLabel">New build (Nybygg — 2.5% duty on land share only)</span>
+              </label>
+              <div id="landValueRow" class="field" hidden>
+                <label for="landValueInput" data-text="landValueLabel">Land plot share (Tomteverdi, NOK)</label>
+                <div class="input-box">
+                  <input id="landValueInput" type="number" inputmode="numeric" size="1" min="0" max="200000000" step="50000" value="1200000" dir="ltr">
+                  <span class="unit-tag" dir="ltr">kr</span>
+                </div>
+              </div>
+              <label class="check-row" for="tinglysingCheck">
+                <input id="tinglysingCheck" type="checkbox" checked>
+                <span data-text="tinglysingLabel">Include Kartverket registration (2 × 545 kr = 1 090 kr)</span>
+              </label>
+              <div class="field-pair">
+                <div class="field">
+                  <label for="rateInput" data-text="interestLabel">Mortgage rate (%)</label>
+                  <div class="input-box">
+                    <input id="rateInput" type="number" inputmode="decimal" size="1" min="0" max="20" step="0.05" value="5.25" dir="ltr">
+                    <span class="unit-tag" dir="ltr">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="termInput" data-text="termLabel">Term (years)</label>
+                  <div class="input-box">
+                    <input id="termInput" type="number" inputmode="numeric" size="1" min="5" max="40" step="1" value="25" dir="ltr">
+                    <span class="unit-tag" dir="ltr">yr</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="utility-row">
+            <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Load sample</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelCompare" class="panel" role="tabpanel" aria-labelledby="tabCompare">
+        <div class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span id="heroLabel" class="field-label">Max affordable price (Selveier)</span>
+            <span id="heroStatusBadge" class="status-badge is-ok">Qualified</span>
+          </div>
+          <output id="heroMaxOutput" class="hero-value tabular" dir="ltr">4 535 521 kr</output>
+          <p id="heroSub" class="hero-sub tabular" dir="ltr"></p>
+
+          <div class="gauges">
+            <div class="gauge-item">
+              <div class="gauge-top">
+                <span data-text="gaugeDtiTitle">5x Income Debt Cap (Utlånsforskriften)</span>
+                <strong id="dtiRatioVal" class="tabular" dir="ltr">4.96x / 5.00x</strong>
+              </div>
+              <div class="bar-track" aria-hidden="true"><div id="dtiBarFill" class="bar-fill"></div></div>
+              <small id="dtiNote" class="gauge-note tabular"></small>
+            </div>
+
+            <div class="gauge-item">
+              <div class="gauge-top">
+                <span data-text="gaugeLtvTitle">10% Equity / 90% LTV Rule (2025)</span>
+                <strong id="ltvPctVal" class="tabular" dir="ltr">85.9% / 90.0%</strong>
+              </div>
+              <div class="bar-track" aria-hidden="true"><div id="ltvBarFill" class="bar-fill"></div></div>
+              <small id="ltvNote" class="gauge-note tabular"></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card compare-card">
+          <div class="compare-head">
+            <h2 class="card-subtitle" data-text="compareTitle">Selveier vs Borettslag Comparison</h2>
+            <span id="savedPill" class="saved-pill tabular" dir="ltr"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-text="colItem">Item</th>
+                  <th scope="col" class="num" id="thSelveier" data-text="colSelveier">Selveier</th>
+                  <th scope="col" class="num" id="thBorettslag" data-text="colBorettslag">Borettslag</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-text="rowPrice">Purchase price</td>
+                  <td id="cmpSelPrice" class="num" dir="ltr"></td>
+                  <td id="cmpBorPrice" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowFelles">Shared debt (Fellesgjeld)</td>
+                  <td id="cmpSelFelles" class="num" dir="ltr"></td>
+                  <td id="cmpBorFelles" class="num" dir="ltr"></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td data-text="rowDocDuty">Dokumentavgift (2.5% vs 0%)</td>
+                  <td id="cmpSelDoc" class="num" dir="ltr"></td>
+                  <td id="cmpBorDoc" class="num accent-text" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowTinglysing">Kartverket registration</td>
+                  <td id="cmpSelTing" class="num" dir="ltr"></td>
+                  <td id="cmpBorTing" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowMinCash">Min cash (10% + costs)</td>
+                  <td id="cmpSelCash" class="num" dir="ltr"></td>
+                  <td id="cmpBorCash" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowBankLoan">Bank mortgage needed</td>
+                  <td id="cmpSelLoan" class="num" dir="ltr"></td>
+                  <td id="cmpBorLoan" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowTotalDebt">Total debt (incl. existing)</td>
+                  <td id="cmpSelDebt" class="num" dir="ltr"></td>
+                  <td id="cmpBorDebt" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="rowDti">Debt-to-income (max 5.0x)</td>
+                  <td id="cmpSelDti" class="num" dir="ltr"></td>
+                  <td id="cmpBorDti" class="num" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td id="rowMonthlyLabel">Monthly (5.25% → 8.25% stress)</td>
+                  <td id="cmpSelMonthly" class="num" dir="ltr"></td>
+                  <td id="cmpBorMonthly" class="num" dir="ltr"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="action-row">
+            <button id="share" type="button" class="btn-primary" data-role="share">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7l6.8-4"/><path d="M8.6 13.3l6.8 4"/></svg>
+              <span data-text="share">Share</span>
+            </button>
+            <button id="copySummary" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Copy summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-text="printBtn">Print / A4 PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Norwegian Home Buying Rules (2025–2026)</h3>
+      <p data-text="rulesDocNote"></p>
+      <p data-text="rulesUtlanNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +331,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +341,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

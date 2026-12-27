@@ -53,3 +53,11 @@
 - **待辦（交 GH 發布員）**：**待 GH 發布員統一建倉（`peterkuo/no-bolig-doc`，Public）、推送 `main`、啟用 GitHub Pages（`main` `/` 根目錄）與投遞 `directory-queue`（標註 `data-region="NO"`、`Beta` 標籤）**。
 - **Local 測試清單**：已透過 `catalog.mjs --add no-bolig-doc "NO Dokumentavgift & 5x DTI"` 登記。
 - **下一步（轉正式版前）**：補齊全 18 語系 UI（`locales.js`）並執行 5 角色黑盒假人驗貨（`PERSONA-QA.md`）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T16:08:18.768Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/no-bolig-doc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/no-bolig-doc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs no-bolig-doc --sync --queue` 投遞至 `webApps` 待合批收錄。

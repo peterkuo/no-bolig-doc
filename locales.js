@@ -104,7 +104,8 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "shareSummaryTemplate": "NO Home Buying ({type}) · Price: {price}\nStamp duty (Dokumentavgift): {doc} (Borettslag saves {saved})\nDebt-to-income: {dti}x / 5.0x · LTV: {ltv}%\nMax affordable price: {maxPrice}",
-    "copyTemplate": "NO Dokumentavgift & 5x DTI ({type})\nPrice: {price} | Equity: {equity} | Income: {income}\nSelveier stamp duty (2.5%): {selDoc} | Min cash: {selCash}\nBorettslag (Fellesgjeld {felles}): 0 kr duty | Min cash: {borCash}\nDebt-to-income: {dti}x (max 5.0x) | LTV: {ltv}%\nStress test ({stress}%): {monthlyStress}/mo"
+    "copyTemplate": "NO Dokumentavgift & 5x DTI ({type})\nPrice: {price} | Equity: {equity} | Income: {income}\nSelveier stamp duty (2.5%): {selDoc} | Min cash: {selCash}\nBorettslag (Fellesgjeld {felles}): 0 kr duty | Min cash: {borCash}\nDebt-to-income: {dti}x (max 5.0x) | LTV: {ltv}%\nStress test ({stress}%): {monthlyStress}/mo",
+    "shareApp": "Share this app"
   },
   "nb": {
     "name": "Norsk bokmål",
@@ -207,7 +208,8 @@ const messages = {
     "updated": "Oppdatering lagret. Tas i bruk neste gang du åpner appen.",
     "updateFailed": "Oppdatering mislyktes. Prøv igjen når du er på nett.",
     "shareSummaryTemplate": "NO Boligkjøp ({type}) · Pris: {price}\nDokumentavgift: {doc} (Borettslag sparer {saved})\nGjeldsgrad: {dti}x / 5,0x · Belåning: {ltv}%\nMaks kjøpesum: {maxPrice}",
-    "copyTemplate": "NO Dokumentavgift & 5x DTI ({type})\nKjøpesum: {price} | Egenkapital: {equity} | Inntekt: {income}\nSelveier dok.avgift (2,5 %): {selDoc} | Min. kontant: {selCash}\nBorettslag (fellesgjeld {felles}): 0 kr avgift | Min. kontant: {borCash}\nGjeldsgrad: {dti}x (maks 5,0x) | Belåningsgrad: {ltv}%\nStresstest ({stress}%): {monthlyStress}/mnd"
+    "copyTemplate": "NO Dokumentavgift & 5x DTI ({type})\nKjøpesum: {price} | Egenkapital: {equity} | Inntekt: {income}\nSelveier dok.avgift (2,5 %): {selDoc} | Min. kontant: {selCash}\nBorettslag (fellesgjeld {felles}): 0 kr avgift | Min. kontant: {borCash}\nGjeldsgrad: {dti}x (maks 5,0x) | Belåningsgrad: {ltv}%\nStresstest ({stress}%): {monthlyStress}/mnd",
+    "shareApp": "Del denne appen"
   }
 };
 

@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "no-bolig-doc",
+  "defaultLang": "nb",
+  "accent": "#1d4ed8",
+  "accentSoft": "#eff6ff",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "e02505a7574b543dfa3163025508f595edca43e9179a31d7d81afb1007a68a07",
+    "site.js": "f86ae46f0699d8032513cc2f7ad25736189c31c7ece53e4bb5ee5099e537a9b1",
+    "download.js": "4889a6c38321f78bff86d384678eb6b201bcf0728e1ce5f2c68b6881900d1133",
+    "style.css": "d37973aa5e5b84ffa92de4881ec22bcc2ba74427771ecc8b281f615beeef9d3f"
+  }
+}

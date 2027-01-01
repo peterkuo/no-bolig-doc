@@ -1,0 +1,1336 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "no-bolig-doc",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": " ",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "5 000 000.00",
+        null
+      ],
+      "min": "0",
+      "max": "20000000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "0.00",
+          0
+        ],
+        [
+          "3200000",
+          320000000
+        ],
+        [
+          "5000000.00",
+          500000000
+        ],
+        [
+          "1234567.89",
+          123456789
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.123",
+          null
+        ]
+      ],
+      "basis": "NO-BOLIG-PRICE: Strict non-negative NOK parser (0.00..200000000.00, 2 decimal places / øre, ungrouped, unsigned)"
+    },
+    "fields": {
+      "propertyTypeField": {
+        "field": "propertyType",
+        "outputId": "dokumentavgiftNok",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "borettslag",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "aksje",
+            null
+          ],
+          [
+            "commercial",
+            null
+          ]
+        ],
+        "basis": "Property type enum (selveier / new_build_selveier / borettslag)"
+      },
+      "isExemptTransferField": {
+        "field": "isExemptTransfer",
+        "outputId": "dokumentavgiftNok",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "yes",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "true",
+            null
+          ],
+          [
+            "partial",
+            null
+          ]
+        ],
+        "basis": "Statutory spouse/inheritance exemption enum (no / yes)"
+      },
+      "purchasePriceField": {
+        "field": "purchasePriceNok",
+        "outputId": "dokumentavgiftNok",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "3200000.00",
+          8000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "200000000.01",
+            null
+          ],
+          [
+            "5,000,000.00",
+            null
+          ],
+          [
+            "5000000.123",
+            null
+          ]
+        ],
+        "basis": "Purchase price in NOK (0.00..200000000.00, ungrouped, <=2dp)"
+      },
+      "landValueShareField": {
+        "field": "landValueShareNok",
+        "outputId": "docTaxBaseNok",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1200000.00",
+          500000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "200000000.01",
+            null
+          ],
+          [
+            "1,000,000.00",
+            null
+          ]
+        ],
+        "basis": "Land value share in NOK (0.00..200000000.00, must be <= purchasePriceNok for new_build_selveier)"
+      },
+      "fellesgjeldField": {
+        "field": "fellesgjeldNok",
+        "outputId": "effectiveFellesgjeldNok",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "500000.00",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "200000000.01",
+            null
+          ],
+          [
+            "500,000.00",
+            null
+          ]
+        ],
+        "basis": "Co-op shared debt (fellesgjeld) in NOK (0.00..200000000.00)"
+      },
+      "mortgageDocsField": {
+        "field": "mortgageDocs",
+        "outputId": "tinglysingFeeNok",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2",
+          163500
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "one",
+            null
+          ]
+        ],
+        "basis": "Mortgage documents registered at Kartverket (0 / 1 / 2)"
+      },
+      "grossIncomeField": {
+        "field": "grossIncomeNok",
+        "outputId": "maxTotalDebt5xNok",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1000000.00",
+          500000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "200000000.01",
+            null
+          ],
+          [
+            "900,000.00",
+            null
+          ]
+        ],
+        "basis": "Gross annual household income in NOK (0.00..200000000.00)"
+      },
+      "existingDebtField": {
+        "field": "existingDebtNok",
+        "outputId": "maxHousingDebt5xNok",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "500000.00",
+          400000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "200000000.01",
+            null
+          ],
+          [
+            "300,000.00",
+            null
+          ]
+        ],
+        "basis": "Existing debt & credit limits in NOK (0.00..200000000.00)"
+      }
+    },
+    "boundaries": {
+      "dti5xCapCliff": {
+        "field": "grossIncomeNok",
+        "outputId": "exceeds5xDti",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "959999.99",
+          true
+        ],
+        "at": [
+          "960000.00",
+          false
+        ],
+        "after": [
+          "960000.01",
+          false
+        ],
+        "basis": "Utlånsforskriften 5x DTI cliff on default 5M selveier (4.5M 90% LTV + 0.3M existing = 4.8M total debt): 960,000 * 5 = 4,800,000 passes (false); 959,999.99 * 5 = 4,799,999.95 exceeds (true)"
+      },
+      "zeroPriceDutyFloor": {
+        "field": "purchasePriceNok",
+        "outputId": "dokumentavgiftNok",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "0.00",
+          0
+        ],
+        "at": [
+          "0.20",
+          1
+        ],
+        "after": [
+          "1.00",
+          3
+        ],
+        "basis": "HALF_UP rounding of 2.5% dokumentavgift at øre boundary: 0.00 -> 0 øre; 0.20 (20 øre * 2.5% = 0.5 øre -> 1 øre); 1.00 (100 øre * 2.5% = 2.5 øre -> 3 øre)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 500000000,
+        "dokumentavgiftNok": 12500000,
+        "deedFeeNok": 54500,
+        "mortgageRegFeeNok": 54500,
+        "tinglysingFeeNok": 109000,
+        "totalOmkostningerNok": 12609000,
+        "dutySavingsNok": 0,
+        "minEquity10PctNok": 50000000,
+        "minCashRequiredNok": 62609000,
+        "maxMortgage90LtvNok": 450000000,
+        "maxTotalDebt5xNok": 450000000,
+        "maxHousingDebt5xNok": 420000000,
+        "impliedTotalDebtNok": 480000000,
+        "dtiShortfallNok": 30000000,
+        "exceeds5xDti": true,
+        "isDocDutyZero": false,
+        "closingPctBps": 252
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Selveier NOK 5,000,000 default — 2.5% of 5M=125,000; tinglysing=1,090; total=126,090; 90% LTV 4.5M + 0.3M = 4.8M > 4.5M (5x 900k)"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "3200000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 320000000,
+        "dokumentavgiftNok": 8000000,
+        "tinglysingFeeNok": 109000,
+        "totalOmkostningerNok": 8109000,
+        "dutySavingsNok": 0,
+        "minEquity10PctNok": 32000000,
+        "minCashRequiredNok": 40109000,
+        "maxMortgage90LtvNok": 288000000,
+        "impliedTotalDebtNok": 318000000,
+        "exceeds5xDti": false,
+        "dtiShortfallNok": 0
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Selveier NOK 3,200,000 — 2.5% of 3.2M=80,000; tinglysing=1,090; total=81,090; 2.88M + 0.3M = 3.18M <= 4.5M"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "borettslag",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "4500000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 0,
+        "dokumentavgiftNok": 0,
+        "tinglysingFeeNok": 109000,
+        "totalOmkostningerNok": 109000,
+        "dutySavingsNok": 11250000,
+        "isDocDutyZero": true,
+        "closingPctBps": 2
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Borettslag NOK 4,500,000 exempt 0% dokumentavgift — Borettslag pays 0 dokumentavgift; saves 112,500 vs selveier; tinglysing=1,090"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "new_build_selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "6000000.00",
+        "landValueShareNok": "1200000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 120000000,
+        "dokumentavgiftNok": 3000000,
+        "tinglysingFeeNok": 109000,
+        "totalOmkostningerNok": 3109000,
+        "dutySavingsNok": 12000000,
+        "isDocDutyZero": false,
+        "closingPctBps": 52
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: New-build selveier NOK 6,000,000 with NOK 1,200,000 land share — New-build pays 2.5% on 1.2M land share = 30,000; saves 120,000 vs 150,000 full selveier"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "yes",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 0,
+        "dokumentavgiftNok": 0,
+        "tinglysingFeeNok": 109000,
+        "totalOmkostningerNok": 109000,
+        "dutySavingsNok": 12500000,
+        "isDocDutyZero": true
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Exempt spouse/inheritance transfer on NOK 5,000,000 selveier -> NOK 0 — Statutory exemption (spouse/inheritance) -> 0 NOK dokumentavgift, saves 125,000"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "0",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "deedFeeNok": 54500,
+        "mortgageRegFeeNok": 0,
+        "tinglysingFeeNok": 54500,
+        "totalOmkostningerNok": 12554500
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 6a: Cash purchase (0 mortgage docs) deed-only NOK 545 — 1 deed * 545 = 545; 125,000 + 545 = 125,545"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "2",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "deedFeeNok": 54500,
+        "mortgageRegFeeNok": 109000,
+        "tinglysingFeeNok": 163500,
+        "totalOmkostningerNok": 12663500
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 6b: Two mortgage docs NOK 1,635 — 1 deed + 2 mortgages = 3 * 545 = 1,635; 125,000 + 1,635 = 126,635"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "borettslag",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "4000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "500000.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 0,
+        "effectiveFellesgjeldNok": 50000000,
+        "totalPropertyValueNok": 450000000,
+        "minEquity10PctNok": 45000000,
+        "minCashRequiredNok": 45109000,
+        "maxMortgage90LtvNok": 355000000,
+        "impliedTotalDebtNok": 435000000,
+        "maxTotalDebt5xNok": 450000000,
+        "exceeds5xDti": false,
+        "dtiShortfallNok": 0
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 7: Borettslag NOK 4,000,000 + NOK 500,000 fellesgjeld 10% equity & 5x DTI — Total value 4.5M -> 10% equity 450k -> bank loan 3.55M + 0.5M fellesgjeld + 0.3M existing = 4.35M <= 4.5M"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "new_build_selveier",
+        "isExemptTransfer": "yes",
+        "purchasePriceNok": "6000000.00",
+        "landValueShareNok": "1200000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 0,
+        "dokumentavgiftNok": 0,
+        "dutySavingsNok": 15000000,
+        "isDocDutyZero": true
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Exempt transfer on new-build selveier -> NOK 0 dokumentavgift — Exemption overrides new-build land share -> 0 dokumentavgift"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "borettslag",
+        "isExemptTransfer": "yes",
+        "purchasePriceNok": "4500000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 0,
+        "dokumentavgiftNok": 0,
+        "dutySavingsNok": 11250000,
+        "isDocDutyZero": true
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Exempt transfer on borettslag -> NOK 0 dokumentavgift — Both borettslag and exempt -> 0 dokumentavgift"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "800000.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "effectiveFellesgjeldNok": 0,
+        "totalPropertyValueNok": 500000000,
+        "minEquity10PctNok": 50000000
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Selveier ignores fellesgjeldNok input — Fellesgjeld only applies to borettslag; effectiveFellesgjeld=0 for selveier"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "new_build_selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "600000.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "effectiveFellesgjeldNok": 0,
+        "totalPropertyValueNok": 500000000,
+        "dokumentavgiftNok": 2500000
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "New-build selveier ignores fellesgjeldNok input — New-build selveier has effectiveFellesgjeld=0; 2.5% of 1M = 25,000"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "new_build_selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "4000000.00",
+        "landValueShareNok": "0.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 0,
+        "dokumentavgiftNok": 0,
+        "dutySavingsNok": 10000000,
+        "totalOmkostningerNok": 109000
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "New-build selveier with 0 land share (leased/zero tomteverdi) — 0 land share -> 0 dokumentavgift; only tinglysing 1,090"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "new_build_selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "3000000.00",
+        "landValueShareNok": "3000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 300000000,
+        "dokumentavgiftNok": 7500000,
+        "dutySavingsNok": 0
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "New-build selveier with land share equal to full purchase price — Land share = price -> 2.5% of 3M = 75,000, 0 savings"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "0.00",
+        "landValueShareNok": "0.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "0",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 0,
+        "dokumentavgiftNok": 0,
+        "tinglysingFeeNok": 54500,
+        "totalOmkostningerNok": 54500,
+        "closingPctBps": 0
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Zero purchase price selveier (gift/zero base) with deed only — 0 price -> 0 duty, 0 closingPctBps (no div-by-zero), 545 deed fee"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "0.20",
+        "landValueShareNok": "0.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 1
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "HALF_UP rounding boundary: NOK 0.20 -> 0.5 øre -> 1 øre (NOK 0.01) — 20 øre * 250 / 10000 = 0.5 øre -> HALF_UP = 1 øre"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "0.19",
+        "landValueShareNok": "0.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 0
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "HALF_UP rounding boundary: NOK 0.19 -> 0.475 øre -> 0 øre — 19 øre * 250 / 10000 = 0.475 øre -> HALF_UP = 0 øre"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "1.00",
+        "landValueShareNok": "0.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 3
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "HALF_UP rounding boundary: NOK 1.00 -> 2.5 øre -> 3 øre (NOK 0.03) — 100 øre * 250 / 10000 = 2.5 øre -> HALF_UP = 3 øre"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "2450000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "650000.00",
+        "existingDebtNok": "250000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 6125000,
+        "totalOmkostningerNok": 6234000,
+        "minEquity10PctNok": 24500000,
+        "minCashRequiredNok": 30734000,
+        "maxMortgage90LtvNok": 220500000,
+        "maxTotalDebt5xNok": 325000000,
+        "impliedTotalDebtNok": 245500000,
+        "exceeds5xDti": false
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Small Oslo studio selveier NOK 2,450,000 — 2.5% of 2.45M = 61,250; 2.205M + 0.25M = 2.455M <= 3.25M"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "18500000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "4000000.00",
+        "existingDebtNok": "500000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 46250000,
+        "totalOmkostningerNok": 46359000,
+        "minEquity10PctNok": 185000000,
+        "minCashRequiredNok": 231359000,
+        "maxMortgage90LtvNok": 1665000000,
+        "maxTotalDebt5xNok": 2000000000,
+        "impliedTotalDebtNok": 1715000000,
+        "exceeds5xDti": false
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "High-value Oslo villa selveier NOK 18,500,000 — 2.5% of 18.5M = 462,500; 16.65M + 0.5M = 17.15M <= 20M"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "960000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "maxTotalDebt5xNok": 480000000,
+        "impliedTotalDebtNok": 480000000,
+        "exceeds5xDti": false,
+        "dtiShortfallNok": 0
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Exact 5x DTI pass cliff: 960,000 income on default 5M selveier + 300k existing debt — 4.5M + 0.3M = 4.8M == 5 * 960k -> passes"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "959999.99",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "maxTotalDebt5xNok": 479999995,
+        "impliedTotalDebtNok": 480000000,
+        "exceeds5xDti": true,
+        "dtiShortfallNok": 5
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Just below 5x DTI cliff: 959,999.99 income exceeds by NOK 0.05 — 4.8M - 4,799,999.95 = 0.05 NOK (5 øre) shortfall"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "0.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "maxTotalDebt5xNok": 0,
+        "maxHousingDebt5xNok": 0,
+        "impliedTotalDebtNok": 480000000,
+        "exceeds5xDti": true,
+        "dtiShortfallNok": 480000000
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Zero income with positive debt -> exceeds5xDti true, maxTotalDebt5x=0 — 0 income -> 0 max debt; full 4.8M is shortfall"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "0.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "0.00",
+        "existingDebtNok": "0.00"
+      },
+      "expected": {
+        "maxTotalDebt5xNok": 0,
+        "impliedTotalDebtNok": 0,
+        "exceeds5xDti": false,
+        "dtiShortfallNok": 0
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Zero income and zero debt and zero price -> exceeds5xDti false — 0 <= 0 -> does not exceed 5x DTI"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "500000.00",
+        "existingDebtNok": "3000000.00"
+      },
+      "expected": {
+        "maxTotalDebt5xNok": 250000000,
+        "maxHousingDebt5xNok": 0,
+        "exceeds5xDti": true,
+        "dtiShortfallNok": 500000000
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Existing debt exceeds 5x income -> maxHousingDebt5x floored at 0 — 2.5M - 3.0M floored to 0; 4.5M + 3.0M - 2.5M = 5.0M shortfall"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "borettslag",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "1000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "4000000.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "1000000.00",
+        "existingDebtNok": "200000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 0,
+        "effectiveFellesgjeldNok": 400000000,
+        "totalPropertyValueNok": 500000000,
+        "minEquity10PctNok": 50000000,
+        "maxMortgage90LtvNok": 50000000,
+        "impliedTotalDebtNok": 470000000,
+        "maxTotalDebt5xNok": 500000000,
+        "exceeds5xDti": false
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "High-fellesgjeld IN-ordning borettslag (price 1M + fellesgjeld 4M = 5M total) — 10% of 5M = 500k; bank loan 500k + 4M felles + 200k existing = 4.7M <= 5M"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "borettslag",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "300000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "4700000.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "totalPropertyValueNok": 500000000,
+        "minEquity10PctNok": 50000000,
+        "maxMortgage90LtvNok": 0,
+        "impliedTotalDebtNok": 500000000
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Extreme fellesgjeld borettslag where fellesgjeld > 90% of total value -> bank mortgage 0 — 90% of 5M = 4.5M < 4.7M fellesgjeld -> bank mortgage floored at 0; total debt = 4.7M + 0.3M = 5.0M"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "borettslag",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "3500000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "200000.00",
+        "mortgageDocs": "0",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 0,
+        "tinglysingFeeNok": 54500,
+        "totalOmkostningerNok": 54500,
+        "dutySavingsNok": 8750000,
+        "minEquity10PctNok": 37000000,
+        "minCashRequiredNok": 37054500
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Borettslag cash purchase (0 mortgage docs) NOK 3,500,000 + NOK 200,000 fellesgjeld — Deed only 545; 10% of 3.7M = 370k + 545"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "4333333.33",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 10833333,
+        "totalOmkostningerNok": 10942333
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Selveier fractional NOK 4,333,333.33 -> 2.5% = 108,333.33 — 433333333 * 250 / 10000 = 10833333.325 -> 10833333 øre"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "new_build_selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "5000000.00",
+        "landValueShareNok": "1333333.50",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "docTaxBaseNok": 133333350,
+        "dokumentavgiftNok": 3333334
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "New-build fractional land share NOK 1,333,333.50 -> 2.5% = 33,333.34 — 133333350 * 250 / 10000 = 3333333.75 -> HALF_UP = 3333334 øre"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "200000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "50000000.00",
+        "existingDebtNok": "0.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 500000000,
+        "totalOmkostningerNok": 500109000,
+        "minEquity10PctNok": 2000000000,
+        "maxTotalDebt5xNok": 25000000000,
+        "exceeds5xDti": false
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Maximum NOK 200,000,000 selveier cap test — 2.5% of 200M = 5M NOK (500,000,000 øre)"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "yes",
+        "purchasePriceNok": "7500000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "2",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 0,
+        "tinglysingFeeNok": 163500,
+        "totalOmkostningerNok": 163500,
+        "dutySavingsNok": 18750000,
+        "isDocDutyZero": true
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "Spouse exemption with 2 mortgage docs on NOK 7,500,000 selveier — Exempt -> 0 duty, 1,635 tinglysing, 187,500 saved"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "selveier",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "4000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 10000000,
+        "tinglysingFeeNok": 109000,
+        "totalOmkostningerNok": 10109000
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "2026-01-01 start-of-window evaluation date check — First day of 2026 rule window"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "no-bolig-doc-2026",
+      "input": {
+        "propertyType": "borettslag",
+        "isExemptTransfer": "no",
+        "purchasePriceNok": "4000000.00",
+        "landValueShareNok": "1000000.00",
+        "fellesgjeldNok": "0.00",
+        "mortgageDocs": "1",
+        "grossIncomeNok": "900000.00",
+        "existingDebtNok": "300000.00"
+      },
+      "expected": {
+        "dokumentavgiftNok": 0,
+        "tinglysingFeeNok": 109000,
+        "totalOmkostningerNok": 109000,
+        "dutySavingsNok": 10000000
+      },
+      "sourceRefs": [
+        "https://www.kartverket.no/eiendom/priser-og-gebyr/dokumentavgift"
+      ],
+      "derivation": [
+        "2026-12-31 end-of-window evaluation date check — Last day of 2026 rule window"
+      ]
+    }
+  ]
+}

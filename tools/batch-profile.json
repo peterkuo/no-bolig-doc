@@ -1,0 +1,79 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "NO-BOLIG-PRICE: Strict non-negative NOK parser (0.00..200000000.00, 2 decimal places / øre, ungrouped, unsigned)",
+      "regional": true
+    },
+    "propertyTypeField": {
+      "kind": "field",
+      "basis": "Property type enum (selveier / new_build_selveier / borettslag)",
+      "regional": true
+    },
+    "isExemptTransferField": {
+      "kind": "field",
+      "basis": "Statutory spouse/inheritance exemption enum (no / yes)",
+      "regional": true
+    },
+    "purchasePriceField": {
+      "kind": "field",
+      "basis": "Purchase price in NOK (0.00..200000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "landValueShareField": {
+      "kind": "field",
+      "basis": "Land value share in NOK (0.00..200000000.00, must be <= purchasePriceNok for new_build_selveier)",
+      "regional": true
+    },
+    "fellesgjeldField": {
+      "kind": "field",
+      "basis": "Co-op shared debt (fellesgjeld) in NOK (0.00..200000000.00)",
+      "regional": true
+    },
+    "mortgageDocsField": {
+      "kind": "field",
+      "basis": "Mortgage documents registered at Kartverket (0 / 1 / 2)",
+      "regional": true
+    },
+    "grossIncomeField": {
+      "kind": "field",
+      "basis": "Gross annual household income in NOK (0.00..200000000.00)",
+      "regional": true
+    },
+    "existingDebtField": {
+      "kind": "field",
+      "basis": "Existing debt & credit limits in NOK (0.00..200000000.00)",
+      "regional": true
+    },
+    "dti5xCapCliff": {
+      "kind": "boundary",
+      "basis": "Utlånsforskriften 5x DTI cliff on default 5M selveier (4.5M 90% LTV + 0.3M existing = 4.8M total debt): 960,000 * 5 = 4,800,000 passes (false); 959,999.99 * 5 = 4,799,999.95 exceeds (true)",
+      "regional": true
+    },
+    "zeroPriceDutyFloor": {
+      "kind": "boundary",
+      "basis": "HALF_UP rounding of 2.5% dokumentavgift at øre boundary: 0.00 -> 0 øre; 0.20 (20 øre * 2.5% = 0.5 øre -> 1 øre); 1.00 (100 øre * 2.5% = 2.5 øre -> 3 øre)",
+      "regional": true
+    }
+  }
+}

@@ -1,0 +1,309 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": " ",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "5 000 000.00",
+      null
+    ],
+    "min": "0",
+    "max": "20000000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "0.00",
+        0
+      ],
+      [
+        "3200000",
+        320000000
+      ],
+      [
+        "5000000.00",
+        500000000
+      ],
+      [
+        "1234567.89",
+        123456789
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "5000000.123",
+        null
+      ]
+    ],
+    "basis": "NO-BOLIG-PRICE: Strict non-negative NOK parser (0.00..200000000.00, 2 decimal places / øre, ungrouped, unsigned)"
+  },
+  "fields": {
+    "propertyTypeField": {
+      "field": "propertyType",
+      "outputId": "dokumentavgiftNok",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "borettslag",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "aksje",
+          null
+        ],
+        [
+          "commercial",
+          null
+        ]
+      ],
+      "basis": "Property type enum (selveier / new_build_selveier / borettslag)"
+    },
+    "isExemptTransferField": {
+      "field": "isExemptTransfer",
+      "outputId": "dokumentavgiftNok",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "yes",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "true",
+          null
+        ],
+        [
+          "partial",
+          null
+        ]
+      ],
+      "basis": "Statutory spouse/inheritance exemption enum (no / yes)"
+    },
+    "purchasePriceField": {
+      "field": "purchasePriceNok",
+      "outputId": "dokumentavgiftNok",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "3200000.00",
+        8000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "200000000.01",
+          null
+        ],
+        [
+          "5,000,000.00",
+          null
+        ],
+        [
+          "5000000.123",
+          null
+        ]
+      ],
+      "basis": "Purchase price in NOK (0.00..200000000.00, ungrouped, <=2dp)"
+    },
+    "landValueShareField": {
+      "field": "landValueShareNok",
+      "outputId": "docTaxBaseNok",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1200000.00",
+        500000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "200000000.01",
+          null
+        ],
+        [
+          "1,000,000.00",
+          null
+        ]
+      ],
+      "basis": "Land value share in NOK (0.00..200000000.00, must be <= purchasePriceNok for new_build_selveier)"
+    },
+    "fellesgjeldField": {
+      "field": "fellesgjeldNok",
+      "outputId": "effectiveFellesgjeldNok",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "500000.00",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "200000000.01",
+          null
+        ],
+        [
+          "500,000.00",
+          null
+        ]
+      ],
+      "basis": "Co-op shared debt (fellesgjeld) in NOK (0.00..200000000.00)"
+    },
+    "mortgageDocsField": {
+      "field": "mortgageDocs",
+      "outputId": "tinglysingFeeNok",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2",
+        163500
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "3",
+          null
+        ],
+        [
+          "one",
+          null
+        ]
+      ],
+      "basis": "Mortgage documents registered at Kartverket (0 / 1 / 2)"
+    },
+    "grossIncomeField": {
+      "field": "grossIncomeNok",
+      "outputId": "maxTotalDebt5xNok",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1000000.00",
+        500000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "200000000.01",
+          null
+        ],
+        [
+          "900,000.00",
+          null
+        ]
+      ],
+      "basis": "Gross annual household income in NOK (0.00..200000000.00)"
+    },
+    "existingDebtField": {
+      "field": "existingDebtNok",
+      "outputId": "maxHousingDebt5xNok",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "500000.00",
+        400000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "200000000.01",
+          null
+        ],
+        [
+          "300,000.00",
+          null
+        ]
+      ],
+      "basis": "Existing debt & credit limits in NOK (0.00..200000000.00)"
+    }
+  },
+  "boundaries": {
+    "dti5xCapCliff": {
+      "field": "grossIncomeNok",
+      "outputId": "exceeds5xDti",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "959999.99",
+        true
+      ],
+      "at": [
+        "960000.00",
+        false
+      ],
+      "after": [
+        "960000.01",
+        false
+      ],
+      "basis": "Utlånsforskriften 5x DTI cliff on default 5M selveier (4.5M 90% LTV + 0.3M existing = 4.8M total debt): 960,000 * 5 = 4,800,000 passes (false); 959,999.99 * 5 = 4,799,999.95 exceeds (true)"
+    },
+    "zeroPriceDutyFloor": {
+      "field": "purchasePriceNok",
+      "outputId": "dokumentavgiftNok",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "0.00",
+        0
+      ],
+      "at": [
+        "0.20",
+        1
+      ],
+      "after": [
+        "1.00",
+        3
+      ],
+      "basis": "HALF_UP rounding of 2.5% dokumentavgift at øre boundary: 0.00 -> 0 øre; 0.20 (20 øre * 2.5% = 0.5 øre -> 1 øre); 1.00 (100 øre * 2.5% = 2.5 øre -> 3 øre)"
+    }
+  }
+}

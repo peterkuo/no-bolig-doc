@@ -1,0 +1,80 @@
+{
+  "slug": "no-bolig-doc",
+  "region": "NO",
+  "modelFamily": "M11",
+  "defaultLang": "nb",
+  "themeColor": "#1d4ed8",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Norway Stamp Duty & 5x DTI",
+  "displayNameZh": "挪威買房印花稅與 5x DTI",
+  "shortName": "NO Dokumentavgift",
+  "descriptionEn": "Calculate 2026 Norway property transfer costs offline: 2.5% Selveier dokumentavgift, new-build land-value-only base, 0% Borettslag & statutory spouse/inheritance exemption, NOK 545 Kartverket tinglysingsgebyr, and Utlånsforskriften 10% equity & 5x DTI cap.",
+  "langs": ["nb", "en", "zh-TW"],
+  "presets": {
+    "selveier5m": {
+      "propertyType": "selveier",
+      "isExemptTransfer": "no",
+      "purchasePriceNok": "5000000.00",
+      "landValueShareNok": "1000000.00",
+      "fellesgjeldNok": "0.00",
+      "mortgageDocs": "1",
+      "grossIncomeNok": "900000.00",
+      "existingDebtNok": "300000.00"
+    },
+    "borettslag45m": {
+      "propertyType": "borettslag",
+      "isExemptTransfer": "no",
+      "purchasePriceNok": "4500000.00",
+      "landValueShareNok": "0.00",
+      "fellesgjeldNok": "500000.00",
+      "mortgageDocs": "1",
+      "grossIncomeNok": "1000000.00",
+      "existingDebtNok": "300000.00"
+    },
+    "newbuild6m": {
+      "propertyType": "new_build_selveier",
+      "isExemptTransfer": "no",
+      "purchasePriceNok": "6000000.00",
+      "landValueShareNok": "1200000.00",
+      "fellesgjeldNok": "0.00",
+      "mortgageDocs": "1",
+      "grossIncomeNok": "1200000.00",
+      "existingDebtNok": "200000.00"
+    },
+    "exempt5m": {
+      "propertyType": "selveier",
+      "isExemptTransfer": "yes",
+      "purchasePriceNok": "5000000.00",
+      "landValueShareNok": "1000000.00",
+      "fellesgjeldNok": "0.00",
+      "mortgageDocs": "0",
+      "grossIncomeNok": "900000.00",
+      "existingDebtNok": "300000.00"
+    }
+  },
+  "directoryNames": {
+    "en": "Norway Stamp Duty & 5x DTI",
+    "zh-TW": "挪威買房印花稅與 5x DTI",
+    "zh-CN": "挪威购房印花税与 5x DTI",
+    "ja": "ノルウェー住宅印紙税・5倍DTI",
+    "ko": "노르웨이 주택 인지세·5배 DTI",
+    "es": "Impuesto y 5x DTI (Noruega)",
+    "pt": "Imposto e 5x DTI (Noruega)",
+    "fr": "Droits et 5x DTI (Norvège)",
+    "de": "Grunderwerb & 5x DTI (Norwegen)",
+    "it": "Imposta casa e 5x DTI (Norvegia)",
+    "ru": "Налог и 5x DTI (Норвегия)",
+    "tr": "Norveç Konut Vergisi ve 5x DTI",
+    "ar": "رسوم عقار النرويج و5x DTI",
+    "hi": "नॉर्वे स्टाम्प शुल्क व 5x DTI",
+    "bn": "নরওয়ে স্ট্যাম্প ফি ও 5x DTI",
+    "id": "Bea Properti & 5x DTI (Norwegia)",
+    "vi": "Thuế nhà & 5x DTI (Na Uy)",
+    "th": "ภาษีบ้านและหนี้ 5 เท่า (นอร์เวย์)"
+  },
+  "lawScopeZh": "挪威 2026 Kartverket 購屋印花稅（Selveier 2.5%、新建案僅計土地份額 2.5%、Borettslag 與配偶／法定繼承免稅 0%、2026 登記費每件 NOK 545）與 Utlånsforskriften（10% 自備款／5× 所得負債比）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "挪威 2026 買房印花稅（Dokumentavgift 2.5%）、登記費與 5× DTI 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（印花稅、總過戶規費、最低自備現金）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算挪威 Selveier 2.5% 印花稅、Borettslag 免稅、新建案土地份額與法定免稅過戶",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 Kartverket 規費明細、Utlånsforskriften 5× DTI 檢核與 A4 列印存檔"
+}
